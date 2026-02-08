@@ -1,4 +1,5 @@
 import { setCurrentResult, setPanelTab } from '../shared/storage';
+import { t } from '../shared/i18n';
 import type {
   CommandMode,
   PageTranslateControlAction,
@@ -110,7 +111,7 @@ chrome.runtime.onMessage.addListener((rawRequest, sender, sendResponse) => {
   if (!isRuntimeRequest(rawRequest)) {
     sendResponse({
       ok: false,
-      error: 'Invalid request payload'
+      error: t('runtime_error_invalid_request_payload')
     } satisfies RuntimeResponse<never>);
     return;
   }
@@ -121,7 +122,9 @@ chrome.runtime.onMessage.addListener((rawRequest, sender, sendResponse) => {
     })
     .catch((error: unknown) => {
       const message =
-        error instanceof Error ? error.message : 'Unknown runtime error';
+        error instanceof Error
+          ? error.message
+          : t('runtime_error_unknown_runtime');
       sendResponse({
         ok: false,
         error: message
@@ -136,13 +139,13 @@ async function setupContextMenu(): Promise<void> {
 
   chrome.contextMenus.create({
     id: CONTEXT_MENU_TRANSLATE_SELECTION_ID,
-    title: 'Wild Rabbitで翻訳する',
+    title: t('context_menu_translate_selection'),
     contexts: ['selection']
   });
 
   chrome.contextMenus.create({
     id: CONTEXT_MENU_TRANSLATE_PAGE_ID,
-    title: 'このページを翻訳',
+    title: t('context_menu_translate_page'),
     contexts: ['page']
   });
 }

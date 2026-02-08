@@ -23,6 +23,7 @@ import {
   sanitizeExtensionSettings,
   sanitizePageTranslateSettings
 } from '../shared/settingsSanitizer';
+import { t } from '../shared/i18n';
 import type {
   AppState,
   PendingTranslation,
@@ -53,7 +54,7 @@ export async function handleRuntimeRequest(
       if (!text) {
         return {
           ok: false,
-          error: 'Text is empty'
+          error: t('runtime_error_text_empty')
         };
       }
 
@@ -131,7 +132,7 @@ export async function handleRuntimeRequest(
       if (targetTabId === undefined) {
         return {
           ok: false,
-          error: '対象タブを取得できませんでした。'
+          error: t('runtime_error_target_tab_not_found')
         };
       }
 
@@ -149,7 +150,7 @@ export async function handleRuntimeRequest(
       if (targetTabId === undefined) {
         return {
           ok: false,
-          error: '翻訳対象のタブを取得できませんでした。'
+          error: t('runtime_error_translate_target_tab_not_found')
         };
       }
 
@@ -161,8 +162,7 @@ export async function handleRuntimeRequest(
         return {
           ok: false,
           error:
-            result.error ??
-            'ページ翻訳コマンドを送信できませんでした。対象タブを表示して再実行してください。'
+            result.error ?? t('runtime_error_page_translate_command_failed')
         };
       }
 
@@ -243,7 +243,7 @@ export async function handleRuntimeRequest(
       if (!selected) {
         return {
           ok: false,
-          error: 'Selected history item not found'
+          error: t('runtime_error_selected_history_not_found')
         };
       }
 
@@ -267,7 +267,7 @@ export async function handleRuntimeRequest(
     default:
       return {
         ok: false,
-        error: 'Unsupported request'
+        error: t('runtime_error_unsupported_request')
       };
   }
 }

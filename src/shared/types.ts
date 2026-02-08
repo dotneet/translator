@@ -14,6 +14,7 @@ export type LanguageCode =
 
 export type TargetLanguageCode = LanguageCode | 'auto';
 export type SourceLanguageCode = LanguageCode | 'auto';
+export type UiLocale = 'ja' | 'en';
 
 export type PanelTab = 'translate' | 'history';
 

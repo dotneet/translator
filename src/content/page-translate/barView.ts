@@ -1,4 +1,6 @@
 import { APP_GRADIENTS, APP_THEME } from '../../shared/appTheme';
+import { t } from '../../shared/i18n';
+import { getProviderLabel } from '../../shared/providerLabel';
 import type {
   PageTranslateControlAction,
   PageTranslateSettings
@@ -100,26 +102,35 @@ export class PageTranslateBarView {
     actions.style.flexWrap = 'wrap';
     actions.style.gap = '8px';
 
-    const pauseResumeButton = this.createActionButton('一時停止', () => {
-      this.handlers.onAction(this.pauseAction);
-    });
+    const pauseResumeButton = this.createActionButton(
+      t('bar_action_pause'),
+      () => {
+        this.handlers.onAction(this.pauseAction);
+      }
+    );
 
-    const toggleOriginalButton = this.createActionButton('原文表示', () => {
-      this.handlers.onAction('toggle-original');
-    });
+    const toggleOriginalButton = this.createActionButton(
+      t('bar_action_show_original'),
+      () => {
+        this.handlers.onAction('toggle-original');
+      }
+    );
 
-    const retranslateButton = this.createActionButton('再翻訳', () => {
-      this.handlers.onAction('retranslate');
-    });
+    const retranslateButton = this.createActionButton(
+      t('bar_action_retranslate'),
+      () => {
+        this.handlers.onAction('retranslate');
+      }
+    );
 
     const excludeHostButton = this.createActionButton(
-      'このサイトを翻訳しない',
+      t('bar_action_exclude_host'),
       () => {
         this.handlers.onExcludeHost();
       }
     );
 
-    const closeButton = this.createActionButton('閉じる', () => {
+    const closeButton = this.createActionButton(t('bar_action_close'), () => {
       this.handlers.onAction('close');
     });
 
@@ -164,21 +175,24 @@ export class PageTranslateBarView {
       state.totalSegments
     );
 
-    let statusTitle = 'このページを翻訳';
+    let statusTitle = t('bar_status_translate_page');
 
     if (!state.isActive) {
-      statusTitle = 'ページ翻訳を停止中';
+      statusTitle = t('bar_status_stopped');
     } else if (state.isPaused) {
-      statusTitle = '翻訳を一時停止中';
+      statusTitle = t('bar_status_pausing');
     } else if (hasActiveWork) {
-      statusTitle = '翻訳中';
+      statusTitle = t('bar_status_translating');
     } else {
-      statusTitle = '翻訳完了';
+      statusTitle = t('bar_status_completed');
     }
 
     const detail = state.statusDetail ? ` - ${state.statusDetail}` : '';
     this.elements.status.textContent = `${statusTitle}${detail}`;
-    this.elements.progress.textContent = `進捗: ${completedSegments}/${state.totalSegments} セグメント`;
+    this.elements.progress.textContent = t('bar_progress', [
+      completedSegments,
+      state.totalSegments
+    ]);
 
     if (!state.isActive || state.totalSegments === 0) {
       this.elements.progressFill.style.width = '0%';
@@ -202,15 +216,20 @@ export class PageTranslateBarView {
     const model =
       state.settings.modelByProvider[state.settings.provider] ??
       'unknown-model';
-    this.elements.config.textContent = `言語: ${state.sourceLanguageLabel} -> ${state.targetLanguageLabel} | Provider: ${state.settings.provider} | Model: ${model}`;
+    this.elements.config.textContent = t('bar_config', [
+      state.sourceLanguageLabel,
+      state.targetLanguageLabel,
+      getProviderLabel(state.settings.provider),
+      model
+    ]);
 
     this.pauseAction = state.isPaused ? 'resume' : 'pause';
     this.elements.pauseResumeButton.textContent = state.isPaused
-      ? '再開'
-      : '一時停止';
+      ? t('bar_action_resume')
+      : t('bar_action_pause');
     this.elements.toggleOriginalButton.textContent = state.showingOriginal
-      ? '翻訳表示'
-      : '原文表示';
+      ? t('bar_action_show_translated')
+      : t('bar_action_show_original');
   }
 
   private createActionButton(

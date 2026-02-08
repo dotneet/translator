@@ -1,10 +1,12 @@
-import { SOURCE_LANGUAGE_OPTIONS } from '../../shared/languages';
+import { getSourceLanguageOptions } from '../../shared/languages';
+import { t } from '../../shared/i18n';
 import type {
   PageTranslateControlAction,
   PageTranslateSettings,
   SourceLanguageCode,
   TranslateProvider,
-  TranslationResult
+  TranslationResult,
+  UiLocale
 } from '../../shared/types';
 
 interface TranslateTabProps {
@@ -21,6 +23,7 @@ interface TranslateTabProps {
   showResultTranslating: boolean;
   currentResult: TranslationResult | null;
   resultCardRef: React.RefObject<HTMLElement | null>;
+  uiLocale: UiLocale;
   onPageProviderChange: (provider: TranslateProvider) => void;
   onPageModelChange: (model: string) => void;
   onPageTranslateControl: (action: PageTranslateControlAction) => void;
@@ -44,6 +47,7 @@ export function TranslateTab({
   showResultTranslating,
   currentResult,
   resultCardRef,
+  uiLocale,
   onPageProviderChange,
   onPageModelChange,
   onPageTranslateControl,
@@ -56,24 +60,28 @@ export function TranslateTab({
     <section className="section-stack">
       <article className="panel-card compact-model-card">
         <div className="provider-model-row">
-          <span className="compact-label">Provider</span>
+          <span className="compact-label">
+            {t('sidepanel_compact_label_provider')}
+          </span>
           <select
             className="compact-select"
-            aria-label="provider"
+            aria-label={t('sidepanel_provider_aria_label')}
             value={currentProvider}
             disabled={!pageSettings || isSavingPageSettings}
             onChange={(event) => {
               onPageProviderChange(event.target.value as TranslateProvider);
             }}
           >
-            <option value="openai">OpenAI</option>
-            <option value="anthropic">Anthropic</option>
-            <option value="openrouter">OpenRouter</option>
+            <option value="openai">{t('common_openai')}</option>
+            <option value="anthropic">{t('common_anthropic')}</option>
+            <option value="openrouter">{t('common_openrouter')}</option>
           </select>
-          <span className="compact-label">Model</span>
+          <span className="compact-label">
+            {t('sidepanel_compact_label_model')}
+          </span>
           <select
             className="compact-select"
-            aria-label="model"
+            aria-label={t('sidepanel_model_aria_label')}
             value={selectedPageModel}
             disabled={!pageSettings || isSavingPageSettings}
             onChange={(event) => {
@@ -90,10 +98,8 @@ export function TranslateTab({
       </article>
 
       <article className="panel-card">
-        <h2>ページ翻訳</h2>
-        <p className="hint-text">
-          現在のタブを全体翻訳します。進捗はページ上部の翻訳バーに表示されます。
-        </p>
+        <h2>{t('sidepanel_section_page_translate')}</h2>
+        <p className="hint-text">{t('sidepanel_hint_page_translate')}</p>
         <div className="action-row">
           <button
             type="button"
@@ -103,7 +109,7 @@ export function TranslateTab({
               onPageTranslateControl('start');
             }}
           >
-            このページを翻訳
+            {t('popup_action_translate_page')}
           </button>
           <button
             type="button"
@@ -113,7 +119,7 @@ export function TranslateTab({
               onPageTranslateControl('toggle-original');
             }}
           >
-            原文/翻訳を切替
+            {t('popup_action_toggle_original')}
           </button>
           <button
             type="button"
@@ -123,19 +129,17 @@ export function TranslateTab({
               onPageTranslateControl('retranslate');
             }}
           >
-            再翻訳
+            {t('popup_action_retranslate')}
           </button>
         </div>
       </article>
 
       <article className="panel-card source-card">
-        <h2>入力</h2>
-        <p className="hint-text">
-          ここを編集して、いつでも翻訳を実行できます。
-        </p>
+        <h2>{t('sidepanel_section_input')}</h2>
+        <p className="hint-text">{t('sidepanel_hint_input')}</p>
         <div className="input-source-row">
           <label className="input-source-label" htmlFor="input-source-language">
-            翻訳元言語
+            {t('sidepanel_label_source_language')}
           </label>
           <select
             id="input-source-language"
@@ -147,7 +151,7 @@ export function TranslateTab({
               );
             }}
           >
-            {SOURCE_LANGUAGE_OPTIONS.map((option) => (
+            {getSourceLanguageOptions(uiLocale).map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
@@ -161,7 +165,7 @@ export function TranslateTab({
           onChange={(event) => {
             onTranslateInputTextChange(event.target.value);
           }}
-          placeholder="翻訳したいテキストを入力"
+          placeholder={t('sidepanel_input_placeholder')}
         />
       </article>
 
@@ -175,24 +179,28 @@ export function TranslateTab({
           <span className="bridge-button-icon" aria-hidden="true">
             ↳
           </span>
-          <span>{isTranslatingInput ? '翻訳中...' : '翻訳'}</span>
+          <span>
+            {isTranslatingInput
+              ? t('sidepanel_action_translating')
+              : t('sidepanel_action_translate')}
+          </span>
         </button>
       </div>
 
       <article ref={resultCardRef} className="panel-card">
         <div className="card-header-row">
-          <h2>翻訳結果</h2>
+          <h2>{t('sidepanel_section_result')}</h2>
           <button
             type="button"
             className="ghost-button"
             onClick={onCopyTranslatedText}
           >
-            コピー
+            {t('common_copy')}
           </button>
         </div>
         {showResultTranslating ? (
           <output className="result-translating" aria-live="polite">
-            翻訳中
+            {t('sidepanel_status_translating')}
             <span className="loading-dots" aria-hidden="true">
               <span>.</span>
               <span>.</span>
@@ -208,7 +216,7 @@ export function TranslateTab({
             <p className="source-text">{currentResult.translatedText}</p>
           </>
         ) : (
-          <p className="hint-text">翻訳結果はここに表示されます。</p>
+          <p className="hint-text">{t('sidepanel_result_placeholder')}</p>
         )}
       </article>
     </section>

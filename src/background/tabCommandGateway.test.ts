@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { t } from '../shared/i18n';
 import {
   createTabCommandGateway,
   isRetryableSendMessageError,
@@ -25,7 +26,7 @@ describe('tabCommandGateway', () => {
     const result = await gateway.sendPageTranslateCommand(1, 'start');
 
     expect(result.ok).toBe(false);
-    expect(result.error).toContain('このページではページ翻訳を実行できません');
+    expect(result.error).toBe(t('tab_error_unsupported_url'));
     expect(sendTabMessage).not.toHaveBeenCalled();
     expect(injectContentScript).not.toHaveBeenCalled();
   });
@@ -69,13 +70,13 @@ describe('tabCommandGateway', () => {
       normalizeContentScriptInjectionError(
         'Cannot access contents of the page. Extension manifest must request permission'
       )
-    ).toContain('アクセス権限が不足');
+    ).toBe(t('tab_error_injection_permission'));
 
     expect(
       normalizeContentScriptInjectionError(
         'extensions gallery cannot be scripted'
       )
-    ).toContain('Chromeの制限');
+    ).toBe(t('tab_error_injection_restricted'));
   });
 
   it('detects retryable sendMessage errors', () => {

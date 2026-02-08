@@ -1,0 +1,384 @@
+{
+  "app_name": { "message": "Wild Rabbit" },
+  "app_description": {
+    "message": "OpenAI・Anthropic・OpenRouterで選択テキストとページ全体を翻訳"
+  },
+  "action_default_title": { "message": "Wild Rabbit" },
+  "command_translate_selection_description": {
+    "message": "選択テキストを翻訳"
+  },
+  "command_translate_page_description": { "message": "ページ全体を翻訳" },
+
+  "title_popup": { "message": "Wild Rabbit Popup" },
+  "title_options": { "message": "Wild Rabbit Options" },
+  "title_sidepanel": { "message": "Wild Rabbit Side Panel" },
+
+  "common_loading": { "message": "読み込み中..." },
+  "common_copy": { "message": "コピー" },
+  "common_provider": { "message": "Provider" },
+  "common_model": { "message": "Model" },
+  "common_translate": { "message": "翻訳" },
+  "common_translating": { "message": "翻訳中..." },
+  "common_refresh": { "message": "更新" },
+  "common_reload": { "message": "再読み込み" },
+  "common_close": { "message": "閉じる" },
+  "common_history": { "message": "履歴" },
+  "common_openai": { "message": "OpenAI" },
+  "common_anthropic": { "message": "Anthropic" },
+  "common_openrouter": { "message": "OpenRouter" },
+
+  "language_option_auto_browser": { "message": "自動（ブラウザ設定）" },
+  "language_option_auto_input": { "message": "自動（入力文から判定）" },
+  "language_name_ja": { "message": "日本語" },
+  "language_name_en": { "message": "英語" },
+  "language_name_zh": { "message": "中国語" },
+  "language_name_ko": { "message": "韓国語" },
+  "language_name_es": { "message": "スペイン語" },
+  "language_name_fr": { "message": "フランス語" },
+  "language_name_de": { "message": "ドイツ語" },
+  "language_name_it": { "message": "イタリア語" },
+  "language_name_pt": { "message": "ポルトガル語" },
+  "language_name_ru": { "message": "ロシア語" },
+  "language_name_ar": { "message": "アラビア語" },
+  "language_name_hi": { "message": "ヒンディー語" },
+
+  "popup_header_subtitle": {
+    "message": "手入力翻訳とページ全体翻訳をここから開始できます。"
+  },
+  "popup_section_page_translate": { "message": "ページ翻訳" },
+  "popup_action_translate_page": { "message": "このページを翻訳" },
+  "popup_action_toggle_original": { "message": "原文/翻訳を切替" },
+  "popup_action_retranslate": { "message": "再翻訳" },
+  "popup_input_placeholder": { "message": "翻訳したい文を入力" },
+  "popup_action_translate": { "message": "翻訳する" },
+  "popup_action_translating": { "message": "翻訳中..." },
+  "popup_action_open_panel": { "message": "パネルを開く" },
+  "popup_section_latest_result": { "message": "最新結果" },
+  "popup_empty_result": { "message": "まだ翻訳結果がありません。" },
+  "popup_action_copy_translation": { "message": "訳文をコピー" },
+  "popup_error_input_required": {
+    "message": "翻訳するテキストを入力してください。"
+  },
+  "popup_error_active_tab_loading": {
+    "message": "アクティブタブを取得中です。数秒後にもう一度お試しください。"
+  },
+  "popup_error_open_panel_user_gesture": {
+    "message": "サイドパネルを開けませんでした。拡張アイコンから再度開いてください。"
+  },
+  "popup_error_copy_failed": { "message": "コピーに失敗しました。" },
+
+  "options_header_title": { "message": "Wild Rabbit 設定" },
+  "options_header_intro": {
+    "message": "まず「翻訳エンジン（共通）」を決めると、選択翻訳・入力翻訳・ページ翻訳のすべてに同じ設定が適用されます。"
+  },
+  "options_section_engine": { "message": "翻訳エンジン（全機能共通）" },
+  "options_section_engine_lead": {
+    "message": "Provider / Model / API Key は、選択翻訳・入力翻訳・ページ翻訳すべてで共通利用されます。"
+  },
+  "options_label_provider": { "message": "Provider" },
+  "options_label_model": { "message": "Model" },
+  "options_label_openai_api_key": { "message": "OpenAI API Key" },
+  "options_label_anthropic_api_key": { "message": "Anthropic API Key" },
+  "options_label_openrouter_api_key": { "message": "OpenRouter API Key" },
+  "options_label_openrouter_fixed_models": {
+    "message": "OpenRouter 固定モデル（常に選択可）"
+  },
+  "options_label_openrouter_custom_models": {
+    "message": "OpenRouter 追加モデル（1行に1つ）"
+  },
+  "options_placeholder_openrouter_custom_models": {
+    "message": "meta-llama/llama-3.3-70b-instruct\\nopenai/gpt-4.1"
+  },
+  "options_hint_openrouter_custom_models": {
+    "message": "ここで追加したモデルは、固定モデルに加えて選択可能になります。"
+  },
+  "options_label_openai_reasoning_effort": {
+    "message": "OpenAI reasoning effort"
+  },
+  "options_hint_openai_reasoning_effort": {
+    "message": "OpenAI利用時のみ有効です。Anthropic / OpenRouter では無視されます。"
+  },
+  "options_label_translation_style_prompt": {
+    "message": "翻訳スタイル指定プロンプト（任意）"
+  },
+  "options_placeholder_translation_style_prompt": {
+    "message": "例: 専門用語は原文を括弧付きで残し、全体は簡潔で読みやすい日本語にする"
+  },
+  "options_hint_translation_style_prompt": {
+    "message": "スタイル指定は全翻訳機能で共通適用されます。"
+  },
+  "options_hint_api_key_storage": {
+    "message": "APIキーは chrome.storage.local に保存されます。運用環境ではキー管理ポリシーに従ってください。"
+  },
+  "options_section_page_automation": { "message": "ページ翻訳の自動化" },
+  "options_section_page_automation_lead": {
+    "message": "このセクションは自動ページ翻訳の挙動のみを制御します。手動ページ翻訳は常に実行できます。"
+  },
+  "options_label_enable_auto_page_translate": {
+    "message": "ページを自動翻訳する"
+  },
+  "options_label_page_target_language": { "message": "ページ翻訳先" },
+  "options_label_selection_target_language": { "message": "選択翻訳先" },
+  "options_label_auto_translate_languages": {
+    "message": "自動翻訳するページ言語（1行に1つ）"
+  },
+  "options_placeholder_auto_translate_languages": { "message": "en\\nfr" },
+  "options_label_excluded_hosts": {
+    "message": "自動翻訳しないサイト（1行に1つ）"
+  },
+  "options_placeholder_excluded_hosts": {
+    "message": "example.com\\nintranet.local"
+  },
+  "options_section_history_policy": { "message": "履歴と保存ポリシー" },
+  "options_label_save_history": { "message": "履歴をローカルに保存する" },
+  "options_label_excluded_domains": {
+    "message": "選択翻訳の履歴を保存しないドメイン（1行に1つ）"
+  },
+  "options_placeholder_excluded_domains": {
+    "message": "example.com\\nintranet.local"
+  },
+  "options_hint_excluded_domains": {
+    "message": "一致またはサブドメイン一致で除外されます。"
+  },
+  "options_action_save": { "message": "設定を保存" },
+  "options_action_saving": { "message": "保存中..." },
+  "options_notice_saved": { "message": "設定を保存しました。" },
+
+  "sidepanel_tab_translate": { "message": "翻訳" },
+  "sidepanel_tab_history": { "message": "履歴" },
+  "sidepanel_nav_main_tabs": { "message": "main tabs" },
+  "sidepanel_error_copy_failed": { "message": "コピーに失敗しました。" },
+  "sidepanel_error_input_required": {
+    "message": "入力テキストを入力してください。"
+  },
+  "sidepanel_loading": { "message": "読み込み中..." },
+  "sidepanel_info_model_changed": {
+    "message": "$1 のモデルを $2 に変更しました。次回翻訳から反映されます。"
+  },
+  "sidepanel_info_provider_changed": {
+    "message": "Provider を $1 に変更しました。次回翻訳から反映されます。"
+  },
+  "sidepanel_section_page_translate": { "message": "ページ翻訳" },
+  "sidepanel_hint_page_translate": {
+    "message": "現在のタブを全体翻訳します。進捗はページ上部の翻訳バーに表示されます。"
+  },
+  "sidepanel_section_input": { "message": "入力" },
+  "sidepanel_hint_input": {
+    "message": "ここを編集して、いつでも翻訳を実行できます。"
+  },
+  "sidepanel_label_source_language": { "message": "翻訳元言語" },
+  "sidepanel_input_placeholder": { "message": "翻訳したいテキストを入力" },
+  "sidepanel_action_translate": { "message": "翻訳" },
+  "sidepanel_action_translating": { "message": "翻訳中..." },
+  "sidepanel_section_result": { "message": "翻訳結果" },
+  "sidepanel_result_placeholder": {
+    "message": "翻訳結果はここに表示されます。"
+  },
+  "sidepanel_section_history": { "message": "履歴" },
+  "sidepanel_action_clear_history": { "message": "履歴をクリア" },
+  "sidepanel_history_empty": { "message": "履歴はまだありません。" },
+  "sidepanel_compact_label_provider": { "message": "Provider" },
+  "sidepanel_compact_label_model": { "message": "Model" },
+  "sidepanel_provider_aria_label": { "message": "provider" },
+  "sidepanel_model_aria_label": { "message": "model" },
+  "sidepanel_status_translating": { "message": "翻訳中" },
+
+  "source_hint_fixed_language": {
+    "message": "入力言語を $1 に固定します。"
+  },
+  "source_hint_detected_language": {
+    "message": "自動判定: $1 として翻訳します。"
+  },
+  "source_hint_fallback_previous_language": {
+    "message": "自動判定が不確実なため、前回の $1 を優先します。"
+  },
+  "source_hint_fallback_model": {
+    "message": "短文などで判定が難しい場合は、翻訳モデルに言語判定を委譲します。"
+  },
+
+  "page_status_requesting_start": {
+    "message": "ページ翻訳を開始しています..."
+  },
+  "page_status_requesting_retranslate": {
+    "message": "再翻訳を開始しています..."
+  },
+  "page_status_completed_start": {
+    "message": "ページ翻訳を開始しました。ページ上部の翻訳バーで進捗を確認できます。"
+  },
+  "page_status_completed_pause": {
+    "message": "ページ翻訳を一時停止しました。"
+  },
+  "page_status_completed_resume": {
+    "message": "ページ翻訳を再開しました。"
+  },
+  "page_status_completed_toggle_original": {
+    "message": "ページ上で原文/翻訳表示を切り替えました。"
+  },
+  "page_status_completed_retranslate": {
+    "message": "再翻訳を開始しました。ページ上部の翻訳バーで進捗を確認できます。"
+  },
+  "page_status_completed_close": {
+    "message": "ページ翻訳バーを閉じました。"
+  },
+
+  "quickbar_action_translate_now": { "message": "即翻訳" },
+  "quickbar_action_copy": { "message": "コピー" },
+  "quickbar_action_open_panel": { "message": "パネルで開く" },
+
+  "content_toast_select_text": {
+    "message": "翻訳したいテキストを選択してください。"
+  },
+  "content_toast_translate_failed": { "message": "翻訳に失敗しました: $1" },
+  "content_toast_translation_updated": {
+    "message": "翻訳結果を更新しました。"
+  },
+  "content_toast_no_text_to_copy": {
+    "message": "コピーするテキストがありません。"
+  },
+  "content_toast_selected_text_copied": {
+    "message": "選択テキストをコピーしました。"
+  },
+  "content_toast_copy_failed": { "message": "コピーに失敗しました。" },
+  "content_toast_open_panel_user_gesture": {
+    "message": "サイドパネルを開けませんでした。拡張アイコンから再度開いてください。"
+  },
+  "content_toast_open_panel_with_error": {
+    "message": "サイドパネルを開けませんでした: $1"
+  },
+
+  "content_auto_translated_for_language": {
+    "message": "$1ページのため自動翻訳しました"
+  },
+  "content_notify_no_translatable_content": {
+    "message": "このページでは翻訳対象を見つけられませんでした。"
+  },
+  "content_status_no_translatable_text": {
+    "message": "翻訳対象のテキストが見つかりませんでした"
+  },
+  "content_status_started": { "message": "ページ翻訳を開始しました" },
+  "content_notify_started": {
+    "message": "ページ翻訳を開始しました。画面上部のバーで進捗を確認できます。"
+  },
+  "content_status_pausing": { "message": "翻訳を一時停止中" },
+  "content_status_resumed": { "message": "翻訳を再開しました" },
+  "content_status_switched_original": {
+    "message": "原文表示に切り替えました"
+  },
+  "content_status_switched_translated": {
+    "message": "翻訳表示に切り替えました"
+  },
+  "content_status_retranslate_started": {
+    "message": "再翻訳を開始しました"
+  },
+  "content_notify_retranslate_started": {
+    "message": "再翻訳を開始しました。画面上部のバーで進捗を確認できます。"
+  },
+  "content_status_new_text_detected": {
+    "message": "新規テキストを検知: $1 件"
+  },
+  "content_error_translation_failed": { "message": "翻訳に失敗しました" },
+  "content_notify_completed": { "message": "ページ翻訳が完了しました。" },
+  "content_notify_host_already_excluded": {
+    "message": "このサイトはすでに除外済みです。"
+  },
+  "content_notify_host_excluded": {
+    "message": "このサイトをページ翻訳対象から除外しました。"
+  },
+
+  "bar_action_pause": { "message": "一時停止" },
+  "bar_action_resume": { "message": "再開" },
+  "bar_action_show_original": { "message": "原文表示" },
+  "bar_action_show_translated": { "message": "翻訳表示" },
+  "bar_action_retranslate": { "message": "再翻訳" },
+  "bar_action_exclude_host": { "message": "このサイトを翻訳しない" },
+  "bar_action_close": { "message": "閉じる" },
+  "bar_status_translate_page": { "message": "このページを翻訳" },
+  "bar_status_stopped": { "message": "ページ翻訳を停止中" },
+  "bar_status_pausing": { "message": "翻訳を一時停止中" },
+  "bar_status_translating": { "message": "翻訳中" },
+  "bar_status_completed": { "message": "翻訳完了" },
+  "bar_progress": { "message": "進捗: $1/$2 セグメント" },
+  "bar_config": {
+    "message": "言語: $1 -> $2 | Provider: $3 | Model: $4"
+  },
+
+  "context_menu_translate_selection": { "message": "Wild Rabbitで翻訳する" },
+  "context_menu_translate_page": { "message": "このページを翻訳" },
+
+  "runtime_error_invalid_request_payload": {
+    "message": "不正なリクエストペイロードです"
+  },
+  "runtime_error_unknown_runtime": {
+    "message": "不明なランタイムエラーです"
+  },
+  "runtime_error_text_empty": { "message": "テキストが空です" },
+  "runtime_error_target_tab_not_found": {
+    "message": "対象タブを取得できませんでした。"
+  },
+  "runtime_error_translate_target_tab_not_found": {
+    "message": "翻訳対象のタブを取得できませんでした。"
+  },
+  "runtime_error_page_translate_command_failed": {
+    "message": "ページ翻訳コマンドを送信できませんでした。対象タブを表示して再実行してください。"
+  },
+  "runtime_error_selected_history_not_found": {
+    "message": "選択した履歴が見つかりません。"
+  },
+  "runtime_error_unsupported_request": {
+    "message": "未対応のリクエストです"
+  },
+
+  "tab_error_unsupported_url": {
+    "message": "このページではページ翻訳を実行できません。http/httpsページで再実行してください。"
+  },
+  "tab_error_start_failed_with_error": {
+    "message": "ページ翻訳を開始できませんでした: $1"
+  },
+  "tab_error_start_failed_reload": {
+    "message": "ページ翻訳を開始できませんでした。対象ページを再読み込みして再実行してください。"
+  },
+  "tab_error_send_failed_reload": {
+    "message": "ページ翻訳コマンドの送信に失敗しました。対象ページを再読み込みして再実行してください。"
+  },
+  "tab_error_injection_permission": {
+    "message": "このページへのアクセス権限が不足しています。拡張機能を再読み込みして再実行してください。"
+  },
+  "tab_error_injection_restricted": {
+    "message": "このページはChromeの制限により翻訳できません。通常のWebページで再実行してください。"
+  },
+
+  "provider_error_model_not_set": {
+    "message": "$1 のモデルが未設定です。オプション画面で設定してください。"
+  },
+  "provider_error_openai_api_key_missing": {
+    "message": "OpenAI APIキーが未設定です。オプション画面で設定してください。"
+  },
+  "provider_error_openrouter_api_key_missing": {
+    "message": "OpenRouter APIキーが未設定です。オプション画面で設定してください。"
+  },
+  "provider_error_anthropic_api_key_missing": {
+    "message": "Anthropic APIキーが未設定です。オプション画面で設定してください。"
+  },
+  "provider_error_invalid_api_key": {
+    "message": "$1 APIキーが無効です。オプション画面で正しいキーを再設定してください。"
+  },
+  "provider_error_rate_limit": {
+    "message": "$1 のレート制限に達しました。しばらく待ってから再試行してください。"
+  },
+  "provider_error_anthropic_browser_header_missing": {
+    "message": "Anthropic のブラウザ実行許可ヘッダー不足で失敗しました。拡張機能を再読み込みして再実行してください。"
+  },
+  "provider_error_quota_exceeded": {
+    "message": "$1 の利用上限に達しました。課金状態またはクォータ残量を確認してください。"
+  },
+  "provider_error_generic": {
+    "message": "$1 翻訳でエラーが発生しました: $2"
+  },
+
+  "mock_translation_unavailable_ja_output": {
+    "message": "（訳文を生成できませんでした）"
+  },
+  "mock_translation_unavailable_en_output": {
+    "message": "(Translation could not be generated)"
+  }
+}

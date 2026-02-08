@@ -1,0 +1,382 @@
+{
+  "app_name": { "message": "Wild Rabbit" },
+  "app_description": {
+    "message": "Translate selected text and full pages with OpenAI, Anthropic, or OpenRouter"
+  },
+  "action_default_title": { "message": "Wild Rabbit" },
+  "command_translate_selection_description": {
+    "message": "Translate selected text"
+  },
+  "command_translate_page_description": { "message": "Translate full page" },
+
+  "title_popup": { "message": "Wild Rabbit Popup" },
+  "title_options": { "message": "Wild Rabbit Options" },
+  "title_sidepanel": { "message": "Wild Rabbit Side Panel" },
+
+  "common_loading": { "message": "Loading..." },
+  "common_copy": { "message": "Copy" },
+  "common_provider": { "message": "Provider" },
+  "common_model": { "message": "Model" },
+  "common_translate": { "message": "Translate" },
+  "common_translating": { "message": "Translating..." },
+  "common_refresh": { "message": "Refresh" },
+  "common_reload": { "message": "Reload" },
+  "common_close": { "message": "Close" },
+  "common_history": { "message": "History" },
+  "common_openai": { "message": "OpenAI" },
+  "common_anthropic": { "message": "Anthropic" },
+  "common_openrouter": { "message": "OpenRouter" },
+
+  "language_option_auto_browser": { "message": "Auto (Browser setting)" },
+  "language_option_auto_input": { "message": "Auto (Detect from input)" },
+  "language_name_ja": { "message": "Japanese" },
+  "language_name_en": { "message": "English" },
+  "language_name_zh": { "message": "Chinese" },
+  "language_name_ko": { "message": "Korean" },
+  "language_name_es": { "message": "Spanish" },
+  "language_name_fr": { "message": "French" },
+  "language_name_de": { "message": "German" },
+  "language_name_it": { "message": "Italian" },
+  "language_name_pt": { "message": "Portuguese" },
+  "language_name_ru": { "message": "Russian" },
+  "language_name_ar": { "message": "Arabic" },
+  "language_name_hi": { "message": "Hindi" },
+
+  "popup_header_subtitle": {
+    "message": "You can start manual input translation and full-page translation here."
+  },
+  "popup_section_page_translate": { "message": "Page Translation" },
+  "popup_action_translate_page": { "message": "Translate this page" },
+  "popup_action_toggle_original": { "message": "Toggle original/translated" },
+  "popup_action_retranslate": { "message": "Retranslate" },
+  "popup_input_placeholder": { "message": "Enter text to translate" },
+  "popup_action_translate": { "message": "Translate" },
+  "popup_action_translating": { "message": "Translating..." },
+  "popup_action_open_panel": { "message": "Open panel" },
+  "popup_section_latest_result": { "message": "Latest Result" },
+  "popup_empty_result": { "message": "No translation result yet." },
+  "popup_action_copy_translation": { "message": "Copy translation" },
+  "popup_error_input_required": {
+    "message": "Please enter text to translate."
+  },
+  "popup_error_active_tab_loading": {
+    "message": "Fetching active tab. Please try again in a few seconds."
+  },
+  "popup_error_open_panel_user_gesture": {
+    "message": "Could not open the side panel. Please open it again from the extension icon."
+  },
+  "popup_error_copy_failed": { "message": "Copy failed." },
+
+  "options_header_title": { "message": "Wild Rabbit Settings" },
+  "options_header_intro": {
+    "message": "Choose \"Translation engine (shared)\" first. The same settings apply to selection translation, input translation, and page translation."
+  },
+  "options_section_engine": {
+    "message": "Translation Engine (Shared Across All Features)"
+  },
+  "options_section_engine_lead": {
+    "message": "Provider / Model / API Key are shared across selection translation, input translation, and page translation."
+  },
+  "options_label_provider": { "message": "Provider" },
+  "options_label_model": { "message": "Model" },
+  "options_label_openai_api_key": { "message": "OpenAI API Key" },
+  "options_label_anthropic_api_key": { "message": "Anthropic API Key" },
+  "options_label_openrouter_api_key": { "message": "OpenRouter API Key" },
+  "options_label_openrouter_fixed_models": {
+    "message": "OpenRouter fixed models (always selectable)"
+  },
+  "options_label_openrouter_custom_models": {
+    "message": "OpenRouter additional models (one per line)"
+  },
+  "options_placeholder_openrouter_custom_models": {
+    "message": "meta-llama/llama-3.3-70b-instruct\\nopenai/gpt-4.1"
+  },
+  "options_hint_openrouter_custom_models": {
+    "message": "Models added here become selectable in addition to fixed models."
+  },
+  "options_label_openai_reasoning_effort": {
+    "message": "OpenAI reasoning effort"
+  },
+  "options_hint_openai_reasoning_effort": {
+    "message": "Applies only when using OpenAI. Ignored for Anthropic / OpenRouter."
+  },
+  "options_label_translation_style_prompt": {
+    "message": "Translation style prompt (optional)"
+  },
+  "options_placeholder_translation_style_prompt": {
+    "message": "Example: Keep technical terms in the original in parentheses, and make the overall output concise and easy-to-read Japanese"
+  },
+  "options_hint_translation_style_prompt": {
+    "message": "Style instructions are applied across all translation features."
+  },
+  "options_hint_api_key_storage": {
+    "message": "API keys are stored in chrome.storage.local. Follow your key management policy in production."
+  },
+  "options_section_page_automation": {
+    "message": "Page Translation Automation"
+  },
+  "options_section_page_automation_lead": {
+    "message": "This section controls only automatic page translation behavior. Manual page translation is always available."
+  },
+  "options_label_enable_auto_page_translate": {
+    "message": "Automatically translate pages"
+  },
+  "options_label_page_target_language": {
+    "message": "Page translation target"
+  },
+  "options_label_selection_target_language": {
+    "message": "Selection translation target"
+  },
+  "options_label_auto_translate_languages": {
+    "message": "Page languages to auto-translate (one per line)"
+  },
+  "options_placeholder_auto_translate_languages": { "message": "en\\nfr" },
+  "options_label_excluded_hosts": {
+    "message": "Sites not to auto-translate (one per line)"
+  },
+  "options_placeholder_excluded_hosts": {
+    "message": "example.com\\nintranet.local"
+  },
+  "options_section_history_policy": { "message": "History and Storage Policy" },
+  "options_label_save_history": { "message": "Save history locally" },
+  "options_label_excluded_domains": {
+    "message": "Domains not to store selection translation history (one per line)"
+  },
+  "options_placeholder_excluded_domains": {
+    "message": "example.com\\nintranet.local"
+  },
+  "options_hint_excluded_domains": {
+    "message": "Excluded by exact or subdomain match."
+  },
+  "options_action_save": { "message": "Save settings" },
+  "options_action_saving": { "message": "Saving..." },
+  "options_notice_saved": { "message": "Settings saved." },
+
+  "sidepanel_tab_translate": { "message": "Translate" },
+  "sidepanel_tab_history": { "message": "History" },
+  "sidepanel_nav_main_tabs": { "message": "main tabs" },
+  "sidepanel_error_copy_failed": { "message": "Copy failed." },
+  "sidepanel_error_input_required": { "message": "Please enter input text." },
+  "sidepanel_loading": { "message": "Loading..." },
+  "sidepanel_info_model_changed": {
+    "message": "Changed $1 model to $2. Applies from the next translation."
+  },
+  "sidepanel_info_provider_changed": {
+    "message": "Changed provider to $1. Applies from the next translation."
+  },
+  "sidepanel_section_page_translate": { "message": "Page Translation" },
+  "sidepanel_hint_page_translate": {
+    "message": "Translate the current tab. Progress is shown in the translation bar at the top of the page."
+  },
+  "sidepanel_section_input": { "message": "Input" },
+  "sidepanel_hint_input": {
+    "message": "Edit here and run translation anytime."
+  },
+  "sidepanel_label_source_language": { "message": "Source language" },
+  "sidepanel_input_placeholder": { "message": "Enter text to translate" },
+  "sidepanel_action_translate": { "message": "Translate" },
+  "sidepanel_action_translating": { "message": "Translating..." },
+  "sidepanel_section_result": { "message": "Translation Result" },
+  "sidepanel_result_placeholder": {
+    "message": "Translation result will appear here."
+  },
+  "sidepanel_section_history": { "message": "History" },
+  "sidepanel_action_clear_history": { "message": "Clear history" },
+  "sidepanel_history_empty": { "message": "No history yet." },
+  "sidepanel_compact_label_provider": { "message": "Provider" },
+  "sidepanel_compact_label_model": { "message": "Model" },
+  "sidepanel_provider_aria_label": { "message": "provider" },
+  "sidepanel_model_aria_label": { "message": "model" },
+  "sidepanel_status_translating": { "message": "Translating" },
+
+  "source_hint_fixed_language": {
+    "message": "Fix input language to $1."
+  },
+  "source_hint_detected_language": {
+    "message": "Auto-detected: translate as $1."
+  },
+  "source_hint_fallback_previous_language": {
+    "message": "Detection is uncertain, so prioritize the previous language: $1."
+  },
+  "source_hint_fallback_model": {
+    "message": "If detection is hard for short text, language detection is delegated to the translation model."
+  },
+
+  "page_status_requesting_start": { "message": "Starting page translation..." },
+  "page_status_requesting_retranslate": {
+    "message": "Starting retranslation..."
+  },
+  "page_status_completed_start": {
+    "message": "Page translation started. You can check progress in the translation bar at the top of the page."
+  },
+  "page_status_completed_pause": { "message": "Page translation paused." },
+  "page_status_completed_resume": { "message": "Page translation resumed." },
+  "page_status_completed_toggle_original": {
+    "message": "Toggled original/translated display on the page."
+  },
+  "page_status_completed_retranslate": {
+    "message": "Retranslation started. You can check progress in the translation bar at the top of the page."
+  },
+  "page_status_completed_close": {
+    "message": "Page translation bar closed."
+  },
+
+  "quickbar_action_translate_now": { "message": "Quick translate" },
+  "quickbar_action_copy": { "message": "Copy" },
+  "quickbar_action_open_panel": { "message": "Open in panel" },
+
+  "content_toast_select_text": {
+    "message": "Select text you want to translate."
+  },
+  "content_toast_translate_failed": { "message": "Translation failed: $1" },
+  "content_toast_translation_updated": {
+    "message": "Translation result updated."
+  },
+  "content_toast_no_text_to_copy": { "message": "No text to copy." },
+  "content_toast_selected_text_copied": {
+    "message": "Selected text copied."
+  },
+  "content_toast_copy_failed": { "message": "Copy failed." },
+  "content_toast_open_panel_user_gesture": {
+    "message": "Could not open the side panel. Please open it again from the extension icon."
+  },
+  "content_toast_open_panel_with_error": {
+    "message": "Could not open the side panel: $1"
+  },
+
+  "content_auto_translated_for_language": {
+    "message": "Auto-translated because this page is in $1"
+  },
+  "content_notify_no_translatable_content": {
+    "message": "No translatable content found on this page."
+  },
+  "content_status_no_translatable_text": {
+    "message": "No translatable text found"
+  },
+  "content_status_started": { "message": "Page translation started" },
+  "content_notify_started": {
+    "message": "Page translation started. Check progress in the bar at the top of the page."
+  },
+  "content_status_pausing": { "message": "Pausing translation" },
+  "content_status_resumed": { "message": "Translation resumed" },
+  "content_status_switched_original": {
+    "message": "Switched to original text"
+  },
+  "content_status_switched_translated": {
+    "message": "Switched to translated text"
+  },
+  "content_status_retranslate_started": {
+    "message": "Retranslation started"
+  },
+  "content_notify_retranslate_started": {
+    "message": "Retranslation started. Check progress in the bar at the top of the page."
+  },
+  "content_status_new_text_detected": {
+    "message": "Detected new text: $1 segments"
+  },
+  "content_error_translation_failed": { "message": "Translation failed" },
+  "content_notify_completed": { "message": "Page translation completed." },
+  "content_notify_host_already_excluded": {
+    "message": "This site is already excluded."
+  },
+  "content_notify_host_excluded": {
+    "message": "Excluded this site from page translation targets."
+  },
+
+  "bar_action_pause": { "message": "Pause" },
+  "bar_action_resume": { "message": "Resume" },
+  "bar_action_show_original": { "message": "Show original" },
+  "bar_action_show_translated": { "message": "Show translation" },
+  "bar_action_retranslate": { "message": "Retranslate" },
+  "bar_action_exclude_host": { "message": "Do not translate this site" },
+  "bar_action_close": { "message": "Close" },
+  "bar_status_translate_page": { "message": "Translate this page" },
+  "bar_status_stopped": { "message": "Page translation stopped" },
+  "bar_status_pausing": { "message": "Translation paused" },
+  "bar_status_translating": { "message": "Translating" },
+  "bar_status_completed": { "message": "Translation completed" },
+  "bar_progress": { "message": "Progress: $1/$2 segments" },
+  "bar_config": {
+    "message": "Language: $1 -> $2 | Provider: $3 | Model: $4"
+  },
+
+  "context_menu_translate_selection": {
+    "message": "Translate with Wild Rabbit"
+  },
+  "context_menu_translate_page": { "message": "Translate this page" },
+
+  "runtime_error_invalid_request_payload": {
+    "message": "Invalid request payload"
+  },
+  "runtime_error_unknown_runtime": { "message": "Unknown runtime error" },
+  "runtime_error_text_empty": { "message": "Text is empty" },
+  "runtime_error_target_tab_not_found": {
+    "message": "Could not get the target tab."
+  },
+  "runtime_error_translate_target_tab_not_found": {
+    "message": "Could not get the tab to translate."
+  },
+  "runtime_error_page_translate_command_failed": {
+    "message": "Could not send page translation command. Display the target tab and try again."
+  },
+  "runtime_error_selected_history_not_found": {
+    "message": "Selected history item not found"
+  },
+  "runtime_error_unsupported_request": {
+    "message": "Unsupported request"
+  },
+
+  "tab_error_unsupported_url": {
+    "message": "Page translation is not available on this page. Please retry on an http/https page."
+  },
+  "tab_error_start_failed_with_error": {
+    "message": "Could not start page translation: $1"
+  },
+  "tab_error_start_failed_reload": {
+    "message": "Could not start page translation. Reload the page and try again."
+  },
+  "tab_error_send_failed_reload": {
+    "message": "Failed to send page translation command. Reload the page and try again."
+  },
+  "tab_error_injection_permission": {
+    "message": "Insufficient permission to access this page. Reload the extension and try again."
+  },
+  "tab_error_injection_restricted": {
+    "message": "This page cannot be translated due to Chrome restrictions. Please retry on a normal web page."
+  },
+
+  "provider_error_model_not_set": {
+    "message": "$1 model is not set. Please configure it in the options page."
+  },
+  "provider_error_openai_api_key_missing": {
+    "message": "OpenAI API key is not set. Please configure it in the options page."
+  },
+  "provider_error_openrouter_api_key_missing": {
+    "message": "OpenRouter API key is not set. Please configure it in the options page."
+  },
+  "provider_error_anthropic_api_key_missing": {
+    "message": "Anthropic API key is not set. Please configure it in the options page."
+  },
+  "provider_error_invalid_api_key": {
+    "message": "$1 API key is invalid. Please set a valid key in the options page."
+  },
+  "provider_error_rate_limit": {
+    "message": "$1 rate limit reached. Please wait and retry."
+  },
+  "provider_error_anthropic_browser_header_missing": {
+    "message": "Failed because Anthropic browser-execution permission header is missing. Reload the extension and retry."
+  },
+  "provider_error_quota_exceeded": {
+    "message": "$1 usage limit reached. Check your billing status or quota balance."
+  },
+  "provider_error_generic": {
+    "message": "$1 translation failed: $2"
+  },
+
+  "mock_translation_unavailable_ja_output": {
+    "message": "（訳文を生成できませんでした）"
+  },
+  "mock_translation_unavailable_en_output": {
+    "message": "(Translation could not be generated)"
+  }
+}

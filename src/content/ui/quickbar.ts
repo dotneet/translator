@@ -1,4 +1,5 @@
 import { APP_GRADIENTS, APP_THEME } from '../../shared/appTheme';
+import { t } from '../../shared/i18n';
 
 const QUICKBAR_ID = 'diipl-quickbar-root';
 
@@ -36,13 +37,15 @@ export function createQuickbar(options: {
   container.style.pointerEvents = 'none';
   container.style.transition = 'opacity 120ms ease';
 
-  const translateButton = createQuickbarButton('即翻訳');
+  const translateButton = createQuickbarButton(
+    t('quickbar_action_translate_now')
+  );
   translateButton.addEventListener('click', options.onTranslateClick);
 
-  const copyButton = createQuickbarButton('コピー');
+  const copyButton = createQuickbarButton(t('quickbar_action_copy'));
   copyButton.addEventListener('click', options.onCopyClick);
 
-  const panelButton = createQuickbarButton('パネルで開く');
+  const panelButton = createQuickbarButton(t('quickbar_action_open_panel'));
   panelButton.addEventListener('click', options.onOpenPanelClick);
 
   [translateButton, copyButton, panelButton].forEach((button) => {

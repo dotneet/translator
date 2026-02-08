@@ -1,21 +1,21 @@
 import type { PageTranslateControlAction } from './types';
+import { t } from './i18n';
 
 export type PageTranslateStatusPhase = 'requesting' | 'completed';
 
 const REQUESTING_MESSAGES: Partial<Record<PageTranslateControlAction, string>> =
   {
-    start: 'ページ翻訳を開始しています...',
-    retranslate: '再翻訳を開始しています...'
+    start: t('page_status_requesting_start'),
+    retranslate: t('page_status_requesting_retranslate')
   };
 
 const COMPLETED_MESSAGES: Record<PageTranslateControlAction, string> = {
-  start: 'ページ翻訳を開始しました。ページ上部の翻訳バーで進捗を確認できます。',
-  pause: 'ページ翻訳を一時停止しました。',
-  resume: 'ページ翻訳を再開しました。',
-  'toggle-original': 'ページ上で原文/翻訳表示を切り替えました。',
-  retranslate:
-    '再翻訳を開始しました。ページ上部の翻訳バーで進捗を確認できます。',
-  close: 'ページ翻訳バーを閉じました。'
+  start: t('page_status_completed_start'),
+  pause: t('page_status_completed_pause'),
+  resume: t('page_status_completed_resume'),
+  'toggle-original': t('page_status_completed_toggle_original'),
+  retranslate: t('page_status_completed_retranslate'),
+  close: t('page_status_completed_close')
 };
 
 export function getPageTranslateStatusText(

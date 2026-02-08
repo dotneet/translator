@@ -8,6 +8,7 @@ import {
   resolveTargetLanguageCode
 } from '../shared/languages';
 import { detectLanguageCodeFromText } from '../shared/mockTranslator';
+import { t } from '../shared/i18n';
 import { sendRuntimeMessage } from '../shared/runtime';
 import type {
   PageTranslateControlAction,
@@ -146,7 +147,7 @@ export class PageTranslateController {
     if (this.settings.autoTranslateLanguages.includes(pageLang)) {
       await this.start(
         'auto',
-        `${pageLang.toUpperCase()}ページのため自動翻訳しました`
+        t('content_auto_translated_for_language', [pageLang.toUpperCase()])
       );
     }
   }
@@ -156,7 +157,7 @@ export class PageTranslateController {
     detailMessage?: string
   ): Promise<void> {
     if (!document.body) {
-      this.notify('このページでは翻訳対象を見つけられませんでした。');
+      this.notify(t('content_notify_no_translatable_content'));
       return;
     }
 
@@ -183,16 +184,14 @@ export class PageTranslateController {
 
     const collected = this.collectAndQueue(document.body, 'normal');
     if (collected === 0 && this.nodeStateMap.size === 0) {
-      this.statusDetail = '翻訳対象のテキストが見つかりませんでした';
+      this.statusDetail = t('content_status_no_translatable_text');
       this.updateBar();
       return;
     }
 
     if (reason === 'manual' && !detailMessage) {
-      this.statusDetail = 'ページ翻訳を開始しました';
-      this.notify(
-        'ページ翻訳を開始しました。画面上部のバーで進捗を確認できます。'
-      );
+      this.statusDetail = t('content_status_started');
+      this.notify(t('content_notify_started'));
     } else if (reason === 'auto' && detailMessage) {
       this.notify(detailMessage);
     }
@@ -207,7 +206,7 @@ export class PageTranslateController {
     }
 
     this.isPaused = true;
-    this.statusDetail = '翻訳を一時停止中';
+    this.statusDetail = t('content_status_pausing');
     this.updateBar();
   }
 
@@ -217,7 +216,7 @@ export class PageTranslateController {
     }
 
     this.isPaused = false;
-    this.statusDetail = '翻訳を再開しました';
+    this.statusDetail = t('content_status_resumed');
     this.updateBar();
     this.processQueue();
   }
@@ -242,8 +241,8 @@ export class PageTranslateController {
     }
 
     this.statusDetail = this.showingOriginal
-      ? '原文表示に切り替えました'
-      : '翻訳表示に切り替えました';
+      ? t('content_status_switched_original')
+      : t('content_status_switched_translated');
 
     this.updateBar();
 
@@ -278,8 +277,8 @@ export class PageTranslateController {
       }
     }
 
-    this.statusDetail = '再翻訳を開始しました';
-    this.notify('再翻訳を開始しました。画面上部のバーで進捗を確認できます。');
+    this.statusDetail = t('content_status_retranslate_started');
+    this.notify(t('content_notify_retranslate_started'));
     this.updateBar();
     this.processQueue();
   }
@@ -330,7 +329,7 @@ export class PageTranslateController {
       });
 
       if (added > 0 && !this.showingOriginal) {
-        this.statusDetail = `新規テキストを検知: ${added} 件`;
+        this.statusDetail = t('content_status_new_text_detected', [added]);
         this.updateBar();
         this.processQueue();
       }
@@ -460,7 +459,9 @@ export class PageTranslateController {
       this.statusDetail = '';
     } catch (error: unknown) {
       const errorMessage =
-        error instanceof Error ? error.message : '翻訳に失敗しました';
+        error instanceof Error
+          ? error.message
+          : t('content_error_translation_failed');
       states.forEach(({ node, state }) => {
         this.queue.complete(node);
 
@@ -594,7 +595,7 @@ export class PageTranslateController {
       this.completionNotifiedSession !== this.sessionId
     ) {
       this.completionNotifiedSession = this.sessionId;
-      this.notify('ページ翻訳が完了しました。');
+      this.notify(t('content_notify_completed'));
     }
   }
 
@@ -628,7 +629,7 @@ export class PageTranslateController {
     }
 
     if (this.settings.excludedHosts.includes(host)) {
-      this.notify('このサイトはすでに除外済みです。');
+      this.notify(t('content_notify_host_already_excluded'));
       return;
     }
 
@@ -644,7 +645,7 @@ export class PageTranslateController {
       this.toggleOriginal();
     }
 
-    this.notify('このサイトをページ翻訳対象から除外しました。');
+    this.notify(t('content_notify_host_excluded'));
     this.close();
   }
 }

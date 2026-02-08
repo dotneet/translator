@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { resolveSourceLanguagePreference } from '../shared/languages';
 import { copyTextToClipboard } from '../shared/clipboard';
+import { getUiLocale, t } from '../shared/i18n';
 import { getPageTranslateStatusText } from '../shared/pageTranslateStatusText';
 import { getProviderLabel } from '../shared/providerLabel';
 import { sendRuntimeMessage } from '../shared/runtime';
@@ -26,12 +27,15 @@ import {
 } from './utils/providerModel';
 import { buildSourceLanguageHint } from './utils/sourceLanguageHint';
 
-const TAB_ITEMS: Array<{ key: PanelTab; label: string }> = [
-  { key: 'translate', label: '翻訳' },
-  { key: 'history', label: '履歴' }
-];
-
 export const SidePanelApp = () => {
+  const uiLocale = useMemo(() => getUiLocale(), []);
+  const tabItems = useMemo<Array<{ key: PanelTab; label: string }>>(
+    () => [
+      { key: 'translate', label: t('sidepanel_tab_translate') },
+      { key: 'history', label: t('sidepanel_tab_history') }
+    ],
+    []
+  );
   const [state, setState] = useState<AppState | null>(null);
   const [activeTab, setActiveTab] = useState<PanelTab>('translate');
   const [translateInputText, setTranslateInputText] = useState('');
@@ -74,8 +78,12 @@ export const SidePanelApp = () => {
 
   const sourceLanguageHint = useMemo(
     () =>
-      buildSourceLanguageHint(inputSourceLanguage, sourceLanguageResolution),
-    [inputSourceLanguage, sourceLanguageResolution]
+      buildSourceLanguageHint(
+        inputSourceLanguage,
+        sourceLanguageResolution,
+        uiLocale
+      ),
+    [inputSourceLanguage, sourceLanguageResolution, uiLocale]
   );
 
   const { resultCardRef, requestAutoScroll, cancelAutoScroll } =
@@ -165,7 +173,10 @@ export const SidePanelApp = () => {
 
     await savePageSettings(
       nextPageSettings,
-      `${getProviderLabel(nextPageSettings.provider)} のモデルを ${model} に変更しました。次回翻訳から反映されます。`
+      t('sidepanel_info_model_changed', [
+        getProviderLabel(nextPageSettings.provider),
+        model
+      ])
     );
   };
 
@@ -183,7 +194,9 @@ export const SidePanelApp = () => {
 
     await savePageSettings(
       nextPageSettings,
-      `Provider を ${getProviderLabel(nextPageSettings.provider)} に変更しました。次回翻訳から反映されます。`
+      t('sidepanel_info_provider_changed', [
+        getProviderLabel(nextPageSettings.provider)
+      ])
     );
   };
 
@@ -206,7 +219,7 @@ export const SidePanelApp = () => {
     try {
       await copyTextToClipboard(value);
     } catch {
-      setError('コピーに失敗しました。');
+      setError(t('sidepanel_error_copy_failed'));
     }
   };
 
@@ -240,7 +253,7 @@ export const SidePanelApp = () => {
   const translateFromInput = async (): Promise<void> => {
     const text = translateInputText.trim();
     if (!text) {
-      setError('入力テキストを入力してください。');
+      setError(t('sidepanel_error_input_required'));
       return;
     }
 
@@ -311,15 +324,15 @@ export const SidePanelApp = () => {
   if (loading) {
     return (
       <main className="panel-root">
-        <p className="hint-text">読み込み中...</p>
+        <p className="hint-text">{t('sidepanel_loading')}</p>
       </main>
     );
   }
 
   return (
     <main className="panel-root">
-      <nav className="tab-nav" aria-label="main tabs">
-        {TAB_ITEMS.map((tab) => (
+      <nav className="tab-nav" aria-label={t('sidepanel_nav_main_tabs')}>
+        {tabItems.map((tab) => (
           <button
             key={tab.key}
             type="button"
@@ -368,6 +381,7 @@ export const SidePanelApp = () => {
           onCopyTranslatedText={() => {
             void copyText(currentResult?.translatedText ?? '');
           }}
+          uiLocale={uiLocale}
         />
       ) : null}
 
@@ -380,6 +394,7 @@ export const SidePanelApp = () => {
           onSelectHistory={(entry) => {
             void selectHistory(entry);
           }}
+          uiLocale={uiLocale}
         />
       ) : null}
     </main>

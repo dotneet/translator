@@ -1,4 +1,5 @@
 import { sendRuntimeMessage } from '../shared/runtime';
+import { t } from '../shared/i18n';
 import { PageTranslateController } from './pageTranslate';
 import { createQuickbar } from './ui/quickbar';
 import { ToastView } from './ui/toast';
@@ -216,7 +217,7 @@ async function executeSelectionCommand(_mode: CommandMode): Promise<void> {
   const panelTab = 'translate';
 
   if (!captureSelection()) {
-    toastView.show('翻訳したいテキストを選択してください。');
+    toastView.show(t('content_toast_select_text'));
     await openSidePanel(panelTab);
     return;
   }
@@ -226,7 +227,7 @@ async function executeSelectionCommand(_mode: CommandMode): Promise<void> {
   });
 
   isTranslating = true;
-  quickbar.translateButton.textContent = '翻訳中...';
+  quickbar.translateButton.textContent = t('common_translating');
 
   const response = await sendRuntimeMessage<TranslationResult>({
     type: 'TRANSLATE_TEXT',
@@ -239,14 +240,14 @@ async function executeSelectionCommand(_mode: CommandMode): Promise<void> {
   const openedEarly = await panelOpenPromise;
 
   isTranslating = false;
-  quickbar.translateButton.textContent = '即翻訳';
+  quickbar.translateButton.textContent = t('quickbar_action_translate_now');
 
   if (!response.ok) {
-    toastView.show(`翻訳に失敗しました: ${response.error}`);
+    toastView.show(t('content_toast_translate_failed', [response.error]));
     return;
   }
 
-  toastView.show('翻訳結果を更新しました。');
+  toastView.show(t('content_toast_translation_updated'));
   if (!openedEarly) {
     await openSidePanel(panelTab);
   }
@@ -255,15 +256,15 @@ async function executeSelectionCommand(_mode: CommandMode): Promise<void> {
 
 async function handleCopyClick(): Promise<void> {
   if (!selectedText && !captureSelection()) {
-    toastView.show('コピーするテキストがありません。');
+    toastView.show(t('content_toast_no_text_to_copy'));
     return;
   }
 
   try {
     await copyContentText(selectedText);
-    toastView.show('選択テキストをコピーしました。');
+    toastView.show(t('content_toast_selected_text_copied'));
   } catch {
-    toastView.show('コピーに失敗しました。');
+    toastView.show(t('content_toast_copy_failed'));
   }
 }
 
@@ -283,8 +284,8 @@ async function openSidePanel(
   if (!response.ok) {
     if (!options?.silent) {
       const fallbackMessage = response.error.includes('user gesture')
-        ? 'サイドパネルを開けませんでした。拡張アイコンから再度開いてください。'
-        : `サイドパネルを開けませんでした: ${response.error}`;
+        ? t('content_toast_open_panel_user_gesture')
+        : t('content_toast_open_panel_with_error', [response.error]);
       toastView.show(fallbackMessage);
     }
     return false;

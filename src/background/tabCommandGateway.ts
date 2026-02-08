@@ -2,6 +2,7 @@ import type {
   PageTranslateControlAction,
   TabCommandMessage
 } from '../shared/types';
+import { t } from '../shared/i18n';
 import { getTabById } from './sidePanelService';
 
 const HTTP_URL_PATTERN = /^https?:\/\//i;
@@ -57,8 +58,7 @@ export function createTabCommandGateway(
     if (tab?.url && !isPageTranslateSupportedUrl(tab.url)) {
       return {
         ok: false,
-        error:
-          'このページではページ翻訳を実行できません。http/httpsページで再実行してください。'
+        error: t('tab_error_unsupported_url')
       };
     }
 
@@ -86,8 +86,8 @@ export function createTabCommandGateway(
       return {
         ok: false,
         error: injected.error
-          ? `ページ翻訳を開始できませんでした: ${injected.error}`
-          : 'ページ翻訳を開始できませんでした。対象ページを再読み込みして再実行してください。'
+          ? t('tab_error_start_failed_with_error', [injected.error])
+          : t('tab_error_start_failed_reload')
       };
     }
 
@@ -108,8 +108,7 @@ export function createTabCommandGateway(
     );
     return {
       ok: false,
-      error:
-        'ページ翻訳コマンドの送信に失敗しました。対象ページを再読み込みして再実行してください。'
+      error: t('tab_error_send_failed_reload')
     };
   }
 
@@ -218,7 +217,7 @@ export function normalizeContentScriptInjectionError(message: string): string {
     lower.includes('cannot access contents of the page') ||
     lower.includes('must request permission to access the respective host')
   ) {
-    return 'このページへのアクセス権限が不足しています。拡張機能を再読み込みして再実行してください。';
+    return t('tab_error_injection_permission');
   }
 
   if (
@@ -226,7 +225,7 @@ export function normalizeContentScriptInjectionError(message: string): string {
     lower.includes('chrome web store') ||
     lower.includes('extensions gallery cannot be scripted')
   ) {
-    return 'このページはChromeの制限により翻訳できません。通常のWebページで再実行してください。';
+    return t('tab_error_injection_restricted');
   }
 
   return message;

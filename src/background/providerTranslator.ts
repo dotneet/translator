@@ -3,6 +3,7 @@ import { createOpenAI } from '@ai-sdk/openai';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { generateObject } from 'ai';
 import { z } from 'zod';
+import { t } from '../shared/i18n';
 import { LANGUAGE_LABELS_EN } from '../shared/languages';
 import { getProviderLabel } from '../shared/providerLabel';
 import type {
@@ -67,16 +68,14 @@ function createLanguageModel(settings: PageTranslateSettings) {
   const model = settings.modelByProvider[provider]?.trim();
   if (!model) {
     throw new Error(
-      `${getProviderLabel(provider)} のモデルが未設定です。オプション画面で設定してください。`
+      t('provider_error_model_not_set', [getProviderLabel(provider)])
     );
   }
 
   if (provider === 'openai') {
     const apiKey = settings.apiKeys.openai.trim();
     if (!apiKey) {
-      throw new Error(
-        'OpenAI APIキーが未設定です。オプション画面で設定してください。'
-      );
+      throw new Error(t('provider_error_openai_api_key_missing'));
     }
 
     const openai = createOpenAI({
@@ -89,9 +88,7 @@ function createLanguageModel(settings: PageTranslateSettings) {
   if (provider === 'openrouter') {
     const apiKey = settings.apiKeys.openrouter.trim();
     if (!apiKey) {
-      throw new Error(
-        'OpenRouter APIキーが未設定です。オプション画面で設定してください。'
-      );
+      throw new Error(t('provider_error_openrouter_api_key_missing'));
     }
 
     const openrouter = createOpenRouter({
@@ -104,9 +101,7 @@ function createLanguageModel(settings: PageTranslateSettings) {
 
   const apiKey = settings.apiKeys.anthropic.trim();
   if (!apiKey) {
-    throw new Error(
-      'Anthropic APIキーが未設定です。オプション画面で設定してください。'
-    );
+    throw new Error(t('provider_error_anthropic_api_key_missing'));
   }
 
   const anthropic = createAnthropic({
@@ -167,15 +162,11 @@ function normalizeProviderError(
   const providerLabel = getProviderLabel(provider);
 
   if (hasPattern(lower, ['401', '403', 'unauthorized', 'invalid api key'])) {
-    return new Error(
-      `${providerLabel} APIキーが無効です。オプション画面で正しいキーを再設定してください。`
-    );
+    return new Error(t('provider_error_invalid_api_key', [providerLabel]));
   }
 
   if (hasPattern(lower, ['429', 'rate limit'])) {
-    return new Error(
-      `${providerLabel} のレート制限に達しました。しばらく待ってから再試行してください。`
-    );
+    return new Error(t('provider_error_rate_limit', [providerLabel]));
   }
 
   if (
@@ -184,20 +175,16 @@ function normalizeProviderError(
       'cors requests must set'
     ])
   ) {
-    return new Error(
-      'Anthropic のブラウザ実行許可ヘッダー不足で失敗しました。拡張機能を再読み込みして再実行してください。'
-    );
+    return new Error(t('provider_error_anthropic_browser_header_missing'));
   }
 
   if (hasPattern(lower, ['quota', 'insufficient', 'credit'])) {
-    return new Error(
-      `${providerLabel} の利用上限に達しました。課金状態またはクォータ残量を確認してください。`
-    );
+    return new Error(t('provider_error_quota_exceeded', [providerLabel]));
   }
 
   const compact = rawMessage.replace(/\s+/g, ' ').trim();
   const brief = compact.length > 200 ? `${compact.slice(0, 197)}...` : compact;
-  return new Error(`${providerLabel} 翻訳でエラーが発生しました: ${brief}`);
+  return new Error(t('provider_error_generic', [providerLabel, brief]));
 }
 
 function hasPattern(target: string, patterns: string[]): boolean {

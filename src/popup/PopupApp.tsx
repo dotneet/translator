@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { copyTextToClipboard } from '../shared/clipboard';
+import { t } from '../shared/i18n';
 import { getPageTranslateStatusText } from '../shared/pageTranslateStatusText';
 import { sendRuntimeMessage } from '../shared/runtime';
 import type {
@@ -61,7 +62,7 @@ export const PopupApp = () => {
   const translateInput = async (): Promise<void> => {
     const text = input.trim();
     if (!text) {
-      setError('翻訳するテキストを入力してください。');
+      setError(t('popup_error_input_required'));
       return;
     }
 
@@ -87,7 +88,7 @@ export const PopupApp = () => {
 
   const openPanel = async (): Promise<void> => {
     if (activeTabId === null) {
-      setError('アクティブタブを取得中です。数秒後にもう一度お試しください。');
+      setError(t('popup_error_active_tab_loading'));
       return;
     }
 
@@ -101,7 +102,7 @@ export const PopupApp = () => {
 
     if (!response.ok) {
       const fallbackMessage = response.error.includes('user gesture')
-        ? 'サイドパネルを開けませんでした。拡張アイコンから再度開いてください。'
+        ? t('popup_error_open_panel_user_gesture')
         : response.error;
       setError(fallbackMessage);
       return;
@@ -151,7 +152,7 @@ export const PopupApp = () => {
       await copyTextToClipboard(value);
       setError(null);
     } catch {
-      setError('コピーに失敗しました。');
+      setError(t('popup_error_copy_failed'));
     }
   };
 
@@ -159,12 +160,12 @@ export const PopupApp = () => {
     <main className="popup-root">
       <header className="popup-header">
         <h1>Wild Rabbit</h1>
-        <p>手入力翻訳とページ全体翻訳をここから開始できます。</p>
+        <p>{t('popup_header_subtitle')}</p>
       </header>
 
       <section className="popup-section">
         <div className="result-header">
-          <h2>ページ翻訳</h2>
+          <h2>{t('popup_section_page_translate')}</h2>
         </div>
 
         <div className="popup-actions">
@@ -176,7 +177,7 @@ export const PopupApp = () => {
               void controlPageTranslate('start');
             }}
           >
-            このページを翻訳
+            {t('popup_action_translate_page')}
           </button>
           <button
             type="button"
@@ -186,7 +187,7 @@ export const PopupApp = () => {
               void controlPageTranslate('toggle-original');
             }}
           >
-            原文/翻訳を切替
+            {t('popup_action_toggle_original')}
           </button>
           <button
             type="button"
@@ -196,7 +197,7 @@ export const PopupApp = () => {
               void controlPageTranslate('retranslate');
             }}
           >
-            再翻訳
+            {t('popup_action_retranslate')}
           </button>
         </div>
 
@@ -212,7 +213,7 @@ export const PopupApp = () => {
           onChange={(event) => {
             setInput(event.target.value);
           }}
-          placeholder="翻訳したい文を入力"
+          placeholder={t('popup_input_placeholder')}
         />
 
         <div className="popup-actions">
@@ -224,7 +225,9 @@ export const PopupApp = () => {
               void translateInput();
             }}
           >
-            {isTranslating ? '翻訳中...' : '翻訳する'}
+            {isTranslating
+              ? t('popup_action_translating')
+              : t('popup_action_translate')}
           </button>
           <button
             type="button"
@@ -234,7 +237,7 @@ export const PopupApp = () => {
               void openPanel();
             }}
           >
-            パネルを開く
+            {t('popup_action_open_panel')}
           </button>
         </div>
       </section>
@@ -243,7 +246,7 @@ export const PopupApp = () => {
 
       <section className="popup-section">
         <div className="result-header">
-          <h2>最新結果</h2>
+          <h2>{t('popup_section_latest_result')}</h2>
           <button
             type="button"
             className="ghost-button"
@@ -251,12 +254,12 @@ export const PopupApp = () => {
               void loadCurrentResult();
             }}
           >
-            更新
+            {t('common_refresh')}
           </button>
         </div>
 
         {!currentResult || !translatedText ? (
-          <p className="empty-text">まだ翻訳結果がありません。</p>
+          <p className="empty-text">{t('popup_empty_result')}</p>
         ) : (
           <>
             <p className="result-meta">
@@ -272,7 +275,7 @@ export const PopupApp = () => {
                   void copyText(translatedText);
                 }}
               >
-                訳文をコピー
+                {t('popup_action_copy_translation')}
               </button>
             </div>
           </>

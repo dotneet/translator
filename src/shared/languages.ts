@@ -1,8 +1,10 @@
 import type {
   LanguageCode,
   SourceLanguageCode,
-  TargetLanguageCode
+  TargetLanguageCode,
+  UiLocale
 } from './types';
+import { getUiLocale, type I18nKey, tForLocale } from './i18n';
 
 export interface TargetLanguageOption {
   value: TargetLanguageCode;
@@ -155,19 +157,19 @@ const DEVANAGARI_PATTERN = /[\u0900-\u097f]/u;
 
 const LATIN_TOKEN_PATTERN = /\p{L}+/gu;
 
-const LANGUAGE_LABELS_JA: Record<LanguageCode, string> = {
-  ja: '日本語',
-  en: '英語',
-  zh: '中国語',
-  ko: '韓国語',
-  es: 'スペイン語',
-  fr: 'フランス語',
-  de: 'ドイツ語',
-  it: 'イタリア語',
-  pt: 'ポルトガル語',
-  ru: 'ロシア語',
-  ar: 'アラビア語',
-  hi: 'ヒンディー語'
+const LANGUAGE_LABEL_KEYS: Record<LanguageCode, I18nKey> = {
+  ja: 'language_name_ja',
+  en: 'language_name_en',
+  zh: 'language_name_zh',
+  ko: 'language_name_ko',
+  es: 'language_name_es',
+  fr: 'language_name_fr',
+  de: 'language_name_de',
+  it: 'language_name_it',
+  pt: 'language_name_pt',
+  ru: 'language_name_ru',
+  ar: 'language_name_ar',
+  hi: 'language_name_hi'
 };
 
 export const LANGUAGE_LABELS_EN: Record<LanguageCode, string> = {
@@ -185,27 +187,35 @@ export const LANGUAGE_LABELS_EN: Record<LanguageCode, string> = {
   hi: 'Hindi'
 };
 
-export const TARGET_LANGUAGE_OPTIONS: readonly TargetLanguageOption[] = [
-  {
-    value: 'auto',
-    label: '自動（ブラウザ設定）'
-  },
-  ...SUPPORTED_LANGUAGE_CODES.map((code) => ({
-    value: code,
-    label: LANGUAGE_LABELS_JA[code]
-  }))
-];
+export function getTargetLanguageOptions(
+  uiLocale: UiLocale = getUiLocale()
+): TargetLanguageOption[] {
+  return [
+    {
+      value: 'auto',
+      label: tByLocale('language_option_auto_browser', uiLocale)
+    },
+    ...SUPPORTED_LANGUAGE_CODES.map((code) => ({
+      value: code,
+      label: getLanguageDisplayLabel(code, uiLocale)
+    }))
+  ];
+}
 
-export const SOURCE_LANGUAGE_OPTIONS: readonly SourceLanguageOption[] = [
-  {
-    value: 'auto',
-    label: '自動（入力文から判定）'
-  },
-  ...SUPPORTED_LANGUAGE_CODES.map((code) => ({
-    value: code,
-    label: LANGUAGE_LABELS_JA[code]
-  }))
-];
+export function getSourceLanguageOptions(
+  uiLocale: UiLocale = getUiLocale()
+): SourceLanguageOption[] {
+  return [
+    {
+      value: 'auto',
+      label: tByLocale('language_option_auto_input', uiLocale)
+    },
+    ...SUPPORTED_LANGUAGE_CODES.map((code) => ({
+      value: code,
+      label: getLanguageDisplayLabel(code, uiLocale)
+    }))
+  ];
+}
 
 export function isLanguageCode(value: unknown): value is LanguageCode {
   if (typeof value !== 'string') {
@@ -495,6 +505,13 @@ export function resolveSourceLanguagePreference(
   };
 }
 
-export function getLanguageDisplayLabel(code: LanguageCode): string {
-  return LANGUAGE_LABELS_JA[code];
+export function getLanguageDisplayLabel(
+  code: LanguageCode,
+  uiLocale: UiLocale = getUiLocale()
+): string {
+  return tByLocale(LANGUAGE_LABEL_KEYS[code], uiLocale);
+}
+
+function tByLocale(key: I18nKey, uiLocale: UiLocale): string {
+  return tForLocale(key, uiLocale);
 }

@@ -1,13 +1,16 @@
-import type { TranslationResult } from '../../shared/types';
+import { formatUiDateTime, t } from '../../shared/i18n';
+import type { TranslationResult, UiLocale } from '../../shared/types';
 
 interface HistoryTabProps {
   history: TranslationResult[];
+  uiLocale: UiLocale;
   onClearAllHistory: () => void;
   onSelectHistory: (entry: TranslationResult) => void;
 }
 
 export function HistoryTab({
   history,
+  uiLocale,
   onClearAllHistory,
   onSelectHistory
 }: HistoryTabProps) {
@@ -15,19 +18,19 @@ export function HistoryTab({
     <section className="section-stack">
       <article className="panel-card">
         <div className="card-header-row">
-          <h2>履歴</h2>
+          <h2>{t('sidepanel_section_history')}</h2>
           <button
             type="button"
             className="ghost-button"
             onClick={onClearAllHistory}
             disabled={history.length === 0}
           >
-            履歴をクリア
+            {t('sidepanel_action_clear_history')}
           </button>
         </div>
 
         {history.length === 0 ? (
-          <p className="hint-text">履歴はまだありません。</p>
+          <p className="hint-text">{t('sidepanel_history_empty')}</p>
         ) : (
           <ul className="history-list">
             {history.map((entry) => (
@@ -40,7 +43,7 @@ export function HistoryTab({
                   }}
                 >
                   <span className="history-time">
-                    {new Date(entry.createdAt).toLocaleString('ja-JP')}
+                    {formatUiDateTime(entry.createdAt, uiLocale)}
                   </span>
                   <span className="history-text">{entry.sourceText}</span>
                 </button>

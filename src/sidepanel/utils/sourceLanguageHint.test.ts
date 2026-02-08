@@ -9,7 +9,7 @@ describe('buildSourceLanguageHint', () => {
       reason: 'selected'
     };
 
-    expect(buildSourceLanguageHint('en', resolution)).toBe(
+    expect(buildSourceLanguageHint('en', resolution, 'ja')).toBe(
       '入力言語を 英語 に固定します。'
     );
   });
@@ -20,7 +20,7 @@ describe('buildSourceLanguageHint', () => {
       reason: 'detected'
     };
 
-    expect(buildSourceLanguageHint('auto', resolution)).toBe(
+    expect(buildSourceLanguageHint('auto', resolution, 'ja')).toBe(
       '自動判定: フランス語 として翻訳します。'
     );
   });
@@ -31,7 +31,7 @@ describe('buildSourceLanguageHint', () => {
       reason: 'fallback-previous'
     };
 
-    expect(buildSourceLanguageHint('auto', resolution)).toBe(
+    expect(buildSourceLanguageHint('auto', resolution, 'ja')).toBe(
       '自動判定が不確実なため、前回の ドイツ語 を優先します。'
     );
   });
@@ -42,8 +42,19 @@ describe('buildSourceLanguageHint', () => {
       reason: 'fallback-model'
     };
 
-    expect(buildSourceLanguageHint('auto', resolution)).toBe(
+    expect(buildSourceLanguageHint('auto', resolution, 'ja')).toBe(
       '短文などで判定が難しい場合は、翻訳モデルに言語判定を委譲します。'
+    );
+  });
+
+  it('returns english hint when locale is en', () => {
+    const resolution: SourceLanguageResolution = {
+      language: 'en',
+      reason: 'selected'
+    };
+
+    expect(buildSourceLanguageHint('en', resolution, 'en')).toBe(
+      'Fix input language to English.'
     );
   });
 });

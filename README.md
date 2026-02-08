@@ -108,6 +108,13 @@ npm run build
 `ja`, `en`, `zh`, `ko`, `es`, `fr`, `de`, `it`, `pt`, `ru`, `ar`, `hi`  
 翻訳先・翻訳元ともに `auto`（ブラウザ設定/入力文判定）を選択できます。
 
+## UI 国際化（i18n）
+
+- UI 文言は Chrome 拡張標準の `chrome.i18n` を使用します。
+- メッセージカタログは `public/_locales/en/messages.json` と `public/_locales/ja/messages.json` を利用します。
+- 未対応 UI ロケール（例: `fr-FR`）は `default_locale: "en"` により英語へフォールバックします。
+- キー命名は `snake_case` を使用し、動的文言は `$1`, `$2` のプレースホルダで管理します。
+
 ## 操作ショートカットとメニュー
 
 - キーボードショートカット

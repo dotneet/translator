@@ -1,5 +1,6 @@
 import type { LanguageCode, TranslationResult } from './types';
 import { detectLikelyLanguageCode } from './languages';
+import { t } from './i18n';
 
 const JAPANESE_CHAR_PATTERN = /[\u3040-\u30ff\u3400-\u9fff]/u;
 
@@ -77,7 +78,7 @@ function pseudoTranslateEnToJa(text: string): string {
     })
     .join(' ');
 
-  return translated || '（訳文を生成できませんでした）';
+  return translated || t('mock_translation_unavailable_ja_output');
 }
 
 function pseudoTranslateJaToEn(text: string): string {
@@ -87,7 +88,7 @@ function pseudoTranslateJaToEn(text: string): string {
     translated = translated.split(ja).join(en);
   });
 
-  return translated || '(Translation could not be generated)';
+  return translated || t('mock_translation_unavailable_en_output');
 }
 
 function pseudoTranslate(
