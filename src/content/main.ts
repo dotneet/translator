@@ -1,6 +1,8 @@
 import { sendRuntimeMessage } from '../shared/runtime';
-import { APP_GRADIENTS, APP_THEME } from '../shared/appTheme';
 import { PageTranslateController } from './pageTranslate';
+import { createQuickbar } from './ui/quickbar';
+import { ToastView } from './ui/toast';
+import { copyContentText } from './utils/clipboard';
 import type {
   CommandMode,
   PageTranslateCommandMessage,
@@ -9,8 +11,6 @@ import type {
 } from '../shared/types';
 
 const SHOW_DELAY_MS = 120;
-const QUICKBAR_ID = 'diipl-quickbar-root';
-const TOAST_ID = 'diipl-toast-root';
 
 let selectedText = '';
 let selectedRect: DOMRect | null = null;
@@ -18,10 +18,24 @@ let showTimer: number | null = null;
 let hideTimer: number | null = null;
 let isTranslating = false;
 
-const quickbar = createQuickbar();
-const pageTranslateController = new PageTranslateController(showToast);
+const toastView = new ToastView();
+const quickbar = createQuickbar({
+  onTranslateClick: () => {
+    void handleTranslateClick('translate');
+  },
+  onCopyClick: () => {
+    void handleCopyClick();
+  },
+  onOpenPanelClick: () => {
+    void openSidePanel('translate');
+  }
+});
+const pageTranslateController = new PageTranslateController((message) => {
+  toastView.show(message);
+});
 
-mountQuickbar();
+quickbar.mount();
+registerQuickbarHoverListeners();
 registerSelectionListeners();
 registerRuntimeListeners();
 
@@ -39,13 +53,30 @@ function registerSelectionListeners(): void {
     'mousedown',
     (event) => {
       const targetNode = event.target;
-      if (targetNode instanceof Node && quickbar.container.contains(targetNode)) {
+      if (targetNode instanceof Node && quickbar.contains(targetNode)) {
         return;
       }
       scheduleHideQuickbar();
     },
     true
   );
+}
+
+function registerQuickbarHoverListeners(): void {
+  [quickbar.translateButton, quickbar.copyButton, quickbar.panelButton].forEach(
+    (button) => {
+      button.addEventListener('mouseenter', () => {
+        if (hideTimer) {
+          window.clearTimeout(hideTimer);
+          hideTimer = null;
+        }
+      });
+    }
+  );
+
+  quickbar.container.addEventListener('mouseleave', () => {
+    scheduleHideQuickbar();
+  });
 }
 
 function registerRuntimeListeners(): void {
@@ -61,7 +92,9 @@ function registerRuntimeListeners(): void {
   });
 }
 
-function isSelectionCommandMessage(value: unknown): value is SelectionCommandMessage {
+function isSelectionCommandMessage(
+  value: unknown
+): value is SelectionCommandMessage {
   if (!value || typeof value !== 'object') {
     return false;
   }
@@ -76,7 +109,9 @@ function isPageTranslateCommandMessage(
     return false;
   }
 
-  return (value as { type?: unknown }).type === 'EXECUTE_PAGE_TRANSLATE_COMMAND';
+  return (
+    (value as { type?: unknown }).type === 'EXECUTE_PAGE_TRANSLATE_COMMAND'
+  );
 }
 
 function onKeySelection(event: KeyboardEvent): void {
@@ -96,11 +131,11 @@ function onKeySelection(event: KeyboardEvent): void {
 }
 
 function onViewportChanged(): void {
-  if (!isQuickbarVisible()) {
+  if (!quickbar.isVisible()) {
     return;
   }
 
-  hideQuickbar();
+  quickbar.hide();
 }
 
 function scheduleSelectionRefresh(): void {
@@ -116,7 +151,7 @@ function scheduleSelectionRefresh(): void {
 
 function refreshSelection(): void {
   if (!captureSelection()) {
-    hideQuickbar();
+    quickbar.hide();
     return;
   }
 
@@ -145,97 +180,6 @@ function captureSelection(): boolean {
   return true;
 }
 
-function mountQuickbar(): void {
-  if (document.getElementById(QUICKBAR_ID)) {
-    return;
-  }
-
-  document.documentElement.appendChild(quickbar.container);
-}
-
-function createQuickbar(): {
-  container: HTMLDivElement;
-  translateButton: HTMLButtonElement;
-  copyButton: HTMLButtonElement;
-  panelButton: HTMLButtonElement;
-} {
-  const container = document.createElement('div');
-  container.id = QUICKBAR_ID;
-  container.dataset.diiplIgnore = 'true';
-  container.setAttribute('translate', 'no');
-  container.style.position = 'fixed';
-  container.style.zIndex = '2147483647';
-  container.style.display = 'flex';
-  container.style.gap = '6px';
-  container.style.padding = '7px';
-  container.style.background = APP_GRADIENTS.quickbarBackground;
-  container.style.border = '1px solid rgba(255, 255, 255, 0.34)';
-  container.style.borderRadius = '999px';
-  container.style.boxShadow = '0 14px 30px rgba(47, 61, 115, 0.34)';
-  container.style.opacity = '0';
-  container.style.pointerEvents = 'none';
-  container.style.transition = 'opacity 120ms ease';
-
-  const translateButton = createQuickbarButton('即翻訳');
-  translateButton.addEventListener('click', () => {
-    void handleTranslateClick('translate');
-  });
-
-  const copyButton = createQuickbarButton('コピー');
-  copyButton.addEventListener('click', () => {
-    void handleCopyClick();
-  });
-
-  const panelButton = createQuickbarButton('パネルで開く');
-  panelButton.addEventListener('click', () => {
-    void openSidePanel('translate');
-  });
-
-  [translateButton, copyButton, panelButton].forEach((button) => {
-    button.addEventListener('mousedown', (event) => {
-      event.preventDefault();
-    });
-
-    button.addEventListener('mouseenter', () => {
-      if (hideTimer) {
-        window.clearTimeout(hideTimer);
-        hideTimer = null;
-      }
-    });
-  });
-
-  container.addEventListener('mouseleave', () => {
-    scheduleHideQuickbar();
-  });
-
-  container.append(translateButton, copyButton, panelButton);
-
-  return {
-    container,
-    translateButton,
-    copyButton,
-    panelButton
-  };
-}
-
-function createQuickbarButton(label: string): HTMLButtonElement {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.textContent = label;
-  button.style.border = '1px solid rgba(255, 255, 255, 0.24)';
-  button.style.borderRadius = '999px';
-  button.style.padding = '8px 12px';
-  button.style.background = APP_GRADIENTS.quickbarButton;
-  button.style.color = APP_THEME.cloud;
-  button.style.fontSize = '12px';
-  button.style.fontWeight = '700';
-  button.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.24)';
-  button.style.cursor = 'pointer';
-  button.style.minHeight = '44px';
-  button.style.whiteSpace = 'nowrap';
-  return button;
-}
-
 function showQuickbar(): void {
   if (!selectedRect) {
     return;
@@ -246,14 +190,7 @@ function showQuickbar(): void {
     hideTimer = null;
   }
 
-  positionQuickbar();
-  quickbar.container.style.opacity = '1';
-  quickbar.container.style.pointerEvents = 'auto';
-}
-
-function hideQuickbar(): void {
-  quickbar.container.style.opacity = '0';
-  quickbar.container.style.pointerEvents = 'none';
+  quickbar.show(selectedRect);
 }
 
 function scheduleHideQuickbar(): void {
@@ -263,42 +200,15 @@ function scheduleHideQuickbar(): void {
 
   hideTimer = window.setTimeout(() => {
     hideTimer = null;
-    hideQuickbar();
+    quickbar.hide();
   }, 120);
-}
-
-function positionQuickbar(): void {
-  if (!selectedRect) {
-    return;
-  }
-
-  const containerWidth = quickbar.container.offsetWidth || 260;
-  const containerHeight = quickbar.container.offsetHeight || 48;
-  const centerX = selectedRect.left + selectedRect.width / 2;
-  const desiredLeft = centerX - containerWidth / 2;
-  const left = clamp(desiredLeft, 8, window.innerWidth - containerWidth - 8);
-  const top =
-    selectedRect.top - containerHeight - 10 < 8
-      ? selectedRect.bottom + 10
-      : selectedRect.top - containerHeight - 10;
-
-  quickbar.container.style.left = `${Math.round(left)}px`;
-  quickbar.container.style.top = `${Math.round(top)}px`;
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
-
-function isQuickbarVisible(): boolean {
-  return quickbar.container.style.pointerEvents !== 'none';
 }
 
 async function handleTranslateClick(mode: CommandMode): Promise<void> {
   await executeSelectionCommand(mode);
 }
 
-async function executeSelectionCommand(mode: CommandMode): Promise<void> {
+async function executeSelectionCommand(_mode: CommandMode): Promise<void> {
   if (isTranslating) {
     return;
   }
@@ -306,7 +216,7 @@ async function executeSelectionCommand(mode: CommandMode): Promise<void> {
   const panelTab = 'translate';
 
   if (!captureSelection()) {
-    showToast('翻訳したいテキストを選択してください。');
+    toastView.show('翻訳したいテキストを選択してください。');
     await openSidePanel(panelTab);
     return;
   }
@@ -332,47 +242,29 @@ async function executeSelectionCommand(mode: CommandMode): Promise<void> {
   quickbar.translateButton.textContent = '即翻訳';
 
   if (!response.ok) {
-    showToast(`翻訳に失敗しました: ${response.error}`);
+    toastView.show(`翻訳に失敗しました: ${response.error}`);
     return;
   }
 
-  showToast('翻訳結果を更新しました。');
+  toastView.show('翻訳結果を更新しました。');
   if (!openedEarly) {
     await openSidePanel(panelTab);
   }
-  hideQuickbar();
+  quickbar.hide();
 }
 
 async function handleCopyClick(): Promise<void> {
   if (!selectedText && !captureSelection()) {
-    showToast('コピーするテキストがありません。');
+    toastView.show('コピーするテキストがありません。');
     return;
   }
 
   try {
-    await copyToClipboard(selectedText);
-    showToast('選択テキストをコピーしました。');
+    await copyContentText(selectedText);
+    toastView.show('選択テキストをコピーしました。');
   } catch {
-    showToast('コピーに失敗しました。');
+    toastView.show('コピーに失敗しました。');
   }
-}
-
-async function copyToClipboard(value: string): Promise<void> {
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(value);
-    return;
-  }
-
-  const textarea = document.createElement('textarea');
-  textarea.value = value;
-  textarea.style.position = 'fixed';
-  textarea.style.top = '-9999px';
-  document.body.appendChild(textarea);
-  textarea.focus();
-  textarea.select();
-
-  document.execCommand('copy');
-  textarea.remove();
 }
 
 async function openSidePanel(
@@ -393,46 +285,10 @@ async function openSidePanel(
       const fallbackMessage = response.error.includes('user gesture')
         ? 'サイドパネルを開けませんでした。拡張アイコンから再度開いてください。'
         : `サイドパネルを開けませんでした: ${response.error}`;
-      showToast(fallbackMessage);
+      toastView.show(fallbackMessage);
     }
     return false;
   }
 
   return true;
-}
-
-function showToast(message: string): void {
-  let toast = document.getElementById(TOAST_ID);
-  if (!toast) {
-    toast = document.createElement('div');
-    toast.id = TOAST_ID;
-    toast.dataset.diiplIgnore = 'true';
-    toast.setAttribute('translate', 'no');
-    toast.style.position = 'fixed';
-    toast.style.bottom = '16px';
-    toast.style.right = '16px';
-    toast.style.zIndex = '2147483647';
-    toast.style.background = 'rgba(47, 61, 115, 0.95)';
-    toast.style.color = APP_THEME.cloud;
-    toast.style.border = '1px solid rgba(249, 230, 54, 0.38)';
-    toast.style.padding = '10px 14px';
-    toast.style.borderRadius = '12px';
-    toast.style.fontSize = '12px';
-    toast.style.fontWeight = '600';
-    toast.style.boxShadow = '0 10px 26px rgba(47, 61, 115, 0.35)';
-    toast.style.opacity = '0';
-    toast.style.pointerEvents = 'none';
-    toast.style.transition = 'opacity 140ms ease';
-    document.documentElement.appendChild(toast);
-  }
-
-  toast.textContent = message;
-  toast.style.opacity = '1';
-
-  window.setTimeout(() => {
-    const target = document.getElementById(TOAST_ID);
-    if (target) {
-      target.style.opacity = '0';
-    }
-  }, 1500);
 }

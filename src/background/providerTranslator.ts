@@ -4,6 +4,7 @@ import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { generateObject } from 'ai';
 import { z } from 'zod';
 import { LANGUAGE_LABELS_EN } from '../shared/languages';
+import { getProviderLabel } from '../shared/providerLabel';
 import type {
   LanguageCode,
   PageTranslateSettings,
@@ -73,7 +74,9 @@ function createLanguageModel(settings: PageTranslateSettings) {
   if (provider === 'openai') {
     const apiKey = settings.apiKeys.openai.trim();
     if (!apiKey) {
-      throw new Error('OpenAI APIキーが未設定です。オプション画面で設定してください。');
+      throw new Error(
+        'OpenAI APIキーが未設定です。オプション画面で設定してください。'
+      );
     }
 
     const openai = createOpenAI({
@@ -86,7 +89,9 @@ function createLanguageModel(settings: PageTranslateSettings) {
   if (provider === 'openrouter') {
     const apiKey = settings.apiKeys.openrouter.trim();
     if (!apiKey) {
-      throw new Error('OpenRouter APIキーが未設定です。オプション画面で設定してください。');
+      throw new Error(
+        'OpenRouter APIキーが未設定です。オプション画面で設定してください。'
+      );
     }
 
     const openrouter = createOpenRouter({
@@ -99,7 +104,9 @@ function createLanguageModel(settings: PageTranslateSettings) {
 
   const apiKey = settings.apiKeys.anthropic.trim();
   if (!apiKey) {
-    throw new Error('Anthropic APIキーが未設定です。オプション画面で設定してください。');
+    throw new Error(
+      'Anthropic APIキーが未設定です。オプション画面で設定してください。'
+    );
   }
 
   const anthropic = createAnthropic({
@@ -143,7 +150,10 @@ function createProviderOptions(settings: PageTranslateSettings):
   };
 }
 
-function normalizeTranslatedText(translatedText: string, fallback: string): string {
+function normalizeTranslatedText(
+  translatedText: string,
+  fallback: string
+): string {
   const normalized = translatedText.trim();
   return normalized || fallback;
 }
@@ -168,7 +178,12 @@ function normalizeProviderError(
     );
   }
 
-  if (hasPattern(lower, ['anthropic-dangerous-direct-browser-access', 'cors requests must set'])) {
+  if (
+    hasPattern(lower, [
+      'anthropic-dangerous-direct-browser-access',
+      'cors requests must set'
+    ])
+  ) {
     return new Error(
       'Anthropic のブラウザ実行許可ヘッダー不足で失敗しました。拡張機能を再読み込みして再実行してください。'
     );
@@ -187,16 +202,4 @@ function normalizeProviderError(
 
 function hasPattern(target: string, patterns: string[]): boolean {
   return patterns.some((pattern) => target.includes(pattern));
-}
-
-function getProviderLabel(provider: TranslateProvider): string {
-  if (provider === 'openai') {
-    return 'OpenAI';
-  }
-
-  if (provider === 'anthropic') {
-    return 'Anthropic';
-  }
-
-  return 'OpenRouter';
 }

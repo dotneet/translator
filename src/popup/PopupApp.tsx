@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { copyTextToClipboard } from '../shared/clipboard';
+import { getPageTranslateStatusText } from '../shared/pageTranslateStatusText';
 import { sendRuntimeMessage } from '../shared/runtime';
 import type {
   AppState,
@@ -8,21 +10,23 @@ import type {
 
 export const PopupApp = () => {
   const [input, setInput] = useState('');
-  const [currentResult, setCurrentResult] = useState<TranslationResult | null>(null);
+  const [currentResult, setCurrentResult] = useState<TranslationResult | null>(
+    null
+  );
   const [activeTabId, setActiveTabId] = useState<number | null>(null);
   const [isTranslating, setIsTranslating] = useState(false);
   const [isPageTranslating, setIsPageTranslating] = useState(false);
-  const [pageTranslateStatus, setPageTranslateStatus] = useState<string | null>(null);
+  const [pageTranslateStatus, setPageTranslateStatus] = useState<string | null>(
+    null
+  );
   const [error, setError] = useState<string | null>(null);
 
-  const translatedText = useMemo(() => currentResult?.translatedText ?? '', [currentResult]);
+  const translatedText = useMemo(
+    () => currentResult?.translatedText ?? '',
+    [currentResult]
+  );
 
-  useEffect(() => {
-    void loadCurrentResult();
-    void loadActiveTabId();
-  }, []);
-
-  const loadActiveTabId = async (): Promise<void> => {
+  const loadActiveTabId = useCallback(async (): Promise<void> => {
     try {
       const tabs = await chrome.tabs.query({
         active: true,
@@ -33,9 +37,9 @@ export const PopupApp = () => {
     } catch {
       setActiveTabId(null);
     }
-  };
+  }, []);
 
-  const loadCurrentResult = async (): Promise<void> => {
+  const loadCurrentResult = useCallback(async (): Promise<void> => {
     const response = await sendRuntimeMessage<AppState>({
       type: 'GET_APP_STATE'
     });
@@ -47,7 +51,12 @@ export const PopupApp = () => {
 
     setCurrentResult(response.data.currentResult);
     setError(null);
-  };
+  }, []);
+
+  useEffect(() => {
+    void loadCurrentResult();
+    void loadActiveTabId();
+  }, [loadCurrentResult, loadActiveTabId]);
 
   const translateInput = async (): Promise<void> => {
     const text = input.trim();
@@ -104,12 +113,9 @@ export const PopupApp = () => {
   const controlPageTranslate = async (
     action: PageTranslateControlAction
   ): Promise<void> => {
-    if (action === 'start') {
-      setPageTranslateStatus('ページ翻訳を開始しています...');
-    }
-
-    if (action === 'retranslate') {
-      setPageTranslateStatus('再翻訳を開始しています...');
+    const requestingStatus = getPageTranslateStatusText(action, 'requesting');
+    if (requestingStatus) {
+      setPageTranslateStatus(requestingStatus);
     }
 
     setIsPageTranslating(true);
@@ -130,37 +136,9 @@ export const PopupApp = () => {
 
     setError(null);
 
-    if (action === 'start') {
-      setPageTranslateStatus(
-        'ページ翻訳を開始しました。ページ上部の翻訳バーで進捗を確認できます。'
-      );
-      return;
-    }
-
-    if (action === 'retranslate') {
-      setPageTranslateStatus(
-        '再翻訳を開始しました。ページ上部の翻訳バーで進捗を確認できます。'
-      );
-      return;
-    }
-
-    if (action === 'toggle-original') {
-      setPageTranslateStatus('ページ上で原文/翻訳表示を切り替えました。');
-      return;
-    }
-
-    if (action === 'pause') {
-      setPageTranslateStatus('ページ翻訳を一時停止しました。');
-      return;
-    }
-
-    if (action === 'resume') {
-      setPageTranslateStatus('ページ翻訳を再開しました。');
-      return;
-    }
-
-    if (action === 'close') {
-      setPageTranslateStatus('ページ翻訳バーを閉じました。');
+    const completedStatus = getPageTranslateStatusText(action, 'completed');
+    if (completedStatus) {
+      setPageTranslateStatus(completedStatus);
     }
   };
 
@@ -170,7 +148,7 @@ export const PopupApp = () => {
     }
 
     try {
-      await navigator.clipboard.writeText(value);
+      await copyTextToClipboard(value);
       setError(null);
     } catch {
       setError('コピーに失敗しました。');

@@ -1,0 +1,7 @@
+pre-commit:
+  commands:
+    biome-format:
+      run: npm run format:staged
+      stage_fixed: true
+    biome-lint:
+      run: npm run lint:staged

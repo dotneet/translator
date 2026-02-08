@@ -1,15 +1,20 @@
 {
   "name": "wildrabbit",
   "version": "0.1.0",
-  "description": "Chrome Extension (Manifest V3) project scaffold",
+  "description": "AI-powered Chrome extension for selection/page translation with side panel, history, and provider switching",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "lint": "echo \"Lint is not configured yet.\"",
-    "test": "echo \"Tests are not configured yet.\""
+    "prepare": "lefthook install",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "format:staged": "biome format --write --staged --no-errors-on-unmatched",
+    "lint:staged": "biome lint --staged --no-errors-on-unmatched --error-on-warnings",
+    "lint": "biome lint .",
+    "test": "vitest run"
   },
   "license": "UNLICENSED",
   "engines": {
@@ -25,12 +30,15 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.3.14",
     "@types/chrome": "^0.1.36",
     "@types/node": "^20.19.32",
     "@types/react": "^19.2.13",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.3",
+    "lefthook": "2.1.0",
     "typescript": "^5.9.3",
-    "vite": "^7.3.1"
+    "vite": "^7.3.1",
+    "vitest": "^4.0.18"
   }
 }

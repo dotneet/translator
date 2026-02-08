@@ -1,20 +1,17 @@
 import type {
   ExtensionSettings,
-  OpenAIReasoningEffort,
   PendingTranslation,
   PageTranslateSettings,
   PanelTab,
-  TranslationResult,
-  TranslateProvider
+  TranslationResult
 } from './types';
+import { DEFAULT_MODEL_BY_PROVIDER } from './modelOptions';
+import { normalizeLanguageCode } from './languages';
 import {
-  DEFAULT_MODEL_BY_PROVIDER,
-  normalizeOpenRouterCustomModels
-} from './modelOptions';
-import {
-  normalizeLanguageCode,
-  normalizeTargetLanguageCode
-} from './languages';
+  sanitizeExtensionSettings,
+  sanitizePageTranslateSettings,
+  sanitizeString
+} from './settingsSanitizer';
 
 const STORAGE_KEYS = {
   settings: 'diipl.settings',
@@ -33,13 +30,14 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   excludedDomains: []
 };
 
-const DEFAULT_API_KEYS: Record<TranslateProvider, string> = {
+const DEFAULT_API_KEYS: PageTranslateSettings['apiKeys'] = {
   openai: '',
   anthropic: '',
   openrouter: ''
 };
 
-const DEFAULT_OPENAI_REASONING_EFFORT: OpenAIReasoningEffort = 'medium';
+const DEFAULT_OPENAI_REASONING_EFFORT: PageTranslateSettings['openAIReasoningEffort'] =
+  'medium';
 
 export const DEFAULT_PAGE_TRANSLATE_SETTINGS: PageTranslateSettings = {
   enabled: false,
@@ -72,20 +70,23 @@ async function writeLocalStorage(key: string, value: unknown): Promise<void> {
 }
 
 export async function getSettings(): Promise<ExtensionSettings> {
-  const settings = await readLocalStorage<Partial<ExtensionSettings>>(STORAGE_KEYS.settings);
+  const settings = await readLocalStorage<Partial<ExtensionSettings>>(
+    STORAGE_KEYS.settings
+  );
 
   if (!settings) {
     return DEFAULT_SETTINGS;
   }
 
-  return {
-    targetLanguage: normalizeTargetLanguageCode(
-      settings.targetLanguage,
-      DEFAULT_SETTINGS.targetLanguage
-    ),
+  const merged: ExtensionSettings = {
+    targetLanguage: settings.targetLanguage ?? DEFAULT_SETTINGS.targetLanguage,
     saveHistory: settings.saveHistory ?? DEFAULT_SETTINGS.saveHistory,
-    excludedDomains: settings.excludedDomains ?? DEFAULT_SETTINGS.excludedDomains
+    excludedDomains: Array.isArray(settings.excludedDomains)
+      ? settings.excludedDomains
+      : DEFAULT_SETTINGS.excludedDomains
   };
+
+  return sanitizeExtensionSettings(merged, DEFAULT_SETTINGS);
 }
 
 export async function saveSettings(settings: ExtensionSettings): Promise<void> {
@@ -101,55 +102,44 @@ export async function getPageTranslateSettings(): Promise<PageTranslateSettings>
     return DEFAULT_PAGE_TRANSLATE_SETTINGS;
   }
 
-  const hasAutoTranslateLanguages = Array.isArray(settings.autoTranslateLanguages);
-  const normalizedLanguages = (settings.autoTranslateLanguages ?? [])
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-
-  const hasExcludedHosts = Array.isArray(settings.excludedHosts);
-  const normalizedHosts = (settings.excludedHosts ?? [])
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-
-  const provider = sanitizeTranslateProvider(settings.provider);
-
-  return {
+  const merged: PageTranslateSettings = {
     enabled: settings.enabled ?? DEFAULT_PAGE_TRANSLATE_SETTINGS.enabled,
-    autoTranslateLanguages: hasAutoTranslateLanguages
-      ? Array.from(new Set(normalizedLanguages))
+    autoTranslateLanguages: Array.isArray(settings.autoTranslateLanguages)
+      ? settings.autoTranslateLanguages
       : DEFAULT_PAGE_TRANSLATE_SETTINGS.autoTranslateLanguages,
-    excludedHosts: hasExcludedHosts
-      ? Array.from(new Set(normalizedHosts))
+    excludedHosts: Array.isArray(settings.excludedHosts)
+      ? settings.excludedHosts
       : DEFAULT_PAGE_TRANSLATE_SETTINGS.excludedHosts,
-    defaultTargetLang: normalizeTargetLanguageCode(
-      settings.defaultTargetLang,
-      DEFAULT_PAGE_TRANSLATE_SETTINGS.defaultTargetLang
-    ),
-    provider,
+    defaultTargetLang:
+      settings.defaultTargetLang ??
+      DEFAULT_PAGE_TRANSLATE_SETTINGS.defaultTargetLang,
+    provider: settings.provider ?? DEFAULT_PAGE_TRANSLATE_SETTINGS.provider,
     modelByProvider: {
       openai:
-        sanitizeString(settings.modelByProvider?.openai) ||
+        settings.modelByProvider?.openai ??
         DEFAULT_PAGE_TRANSLATE_SETTINGS.modelByProvider.openai,
       anthropic:
-        sanitizeString(settings.modelByProvider?.anthropic) ||
+        settings.modelByProvider?.anthropic ??
         DEFAULT_PAGE_TRANSLATE_SETTINGS.modelByProvider.anthropic,
       openrouter:
-        sanitizeString(settings.modelByProvider?.openrouter) ||
+        settings.modelByProvider?.openrouter ??
         DEFAULT_PAGE_TRANSLATE_SETTINGS.modelByProvider.openrouter
     },
-    openRouterCustomModels: normalizeOpenRouterCustomModels(
-      settings.openRouterCustomModels ?? []
-    ),
+    openRouterCustomModels: settings.openRouterCustomModels ?? [],
     apiKeys: {
-      openai: sanitizeSecret(settings.apiKeys?.openai),
-      anthropic: sanitizeSecret(settings.apiKeys?.anthropic),
-      openrouter: sanitizeSecret(settings.apiKeys?.openrouter)
+      openai: settings.apiKeys?.openai ?? '',
+      anthropic: settings.apiKeys?.anthropic ?? '',
+      openrouter: settings.apiKeys?.openrouter ?? ''
     },
-    openAIReasoningEffort: isOpenAIReasoningEffort(settings.openAIReasoningEffort)
-      ? settings.openAIReasoningEffort
-      : DEFAULT_PAGE_TRANSLATE_SETTINGS.openAIReasoningEffort,
-    translationStylePrompt: sanitizePrompt(settings.translationStylePrompt)
+    openAIReasoningEffort:
+      settings.openAIReasoningEffort ??
+      DEFAULT_PAGE_TRANSLATE_SETTINGS.openAIReasoningEffort,
+    translationStylePrompt:
+      settings.translationStylePrompt ??
+      DEFAULT_PAGE_TRANSLATE_SETTINGS.translationStylePrompt
   };
+
+  return sanitizePageTranslateSettings(merged, DEFAULT_PAGE_TRANSLATE_SETTINGS);
 }
 
 export async function savePageTranslateSettings(
@@ -186,12 +176,16 @@ export async function getCurrentResult(): Promise<TranslationResult | null> {
   return sanitizeTranslationResult(result);
 }
 
-export async function setCurrentResult(result: TranslationResult | null): Promise<void> {
+export async function setCurrentResult(
+  result: TranslationResult | null
+): Promise<void> {
   await writeLocalStorage(STORAGE_KEYS.currentResult, result);
 }
 
 export async function getPendingTranslation(): Promise<PendingTranslation | null> {
-  const value = await readLocalStorage<unknown>(STORAGE_KEYS.pendingTranslation);
+  const value = await readLocalStorage<unknown>(
+    STORAGE_KEYS.pendingTranslation
+  );
   return sanitizePendingTranslation(value);
 }
 
@@ -213,7 +207,10 @@ export async function setPanelTab(tab: PanelTab): Promise<void> {
   await writeLocalStorage(STORAGE_KEYS.panelTab, tab);
 }
 
-export function isExcludedDomain(url: string | undefined, domains: string[]): boolean {
+export function isExcludedDomain(
+  url: string | undefined,
+  domains: string[]
+): boolean {
   if (!url || domains.length === 0) {
     return false;
   }
@@ -230,41 +227,6 @@ export function isExcludedDomain(url: string | undefined, domains: string[]): bo
   } catch {
     return false;
   }
-}
-
-function sanitizeSecret(value: unknown): string {
-  if (typeof value !== 'string') {
-    return '';
-  }
-  return value.trim();
-}
-
-function sanitizeString(value: unknown): string {
-  if (typeof value !== 'string') {
-    return '';
-  }
-  return value.trim();
-}
-
-function sanitizePrompt(value: unknown): string {
-  if (typeof value !== 'string') {
-    return '';
-  }
-
-  const normalized = value.replace(/\r\n/g, '\n').trim();
-  return normalized.length <= 2000 ? normalized : normalized.slice(0, 2000);
-}
-
-function sanitizeTranslateProvider(value: unknown): TranslateProvider {
-  if (value === 'anthropic') {
-    return 'anthropic';
-  }
-
-  if (value === 'openrouter') {
-    return 'openrouter';
-  }
-
-  return 'openai';
 }
 
 function sanitizeTranslationResult(value: unknown): TranslationResult | null {
@@ -315,7 +277,9 @@ function resolveTranslatedText(
   }
 
   const recommendedId =
-    typeof raw.recommendedCandidateId === 'string' ? raw.recommendedCandidateId : '';
+    typeof raw.recommendedCandidateId === 'string'
+      ? raw.recommendedCandidateId
+      : '';
   const byRecommended = raw.candidates.find((candidate) => {
     if (!candidate || typeof candidate !== 'object') {
       return false;
@@ -328,7 +292,9 @@ function resolveTranslatedText(
     return fallback;
   }
 
-  return sanitizeString((firstCandidate as { text?: unknown }).text) || fallback;
+  return (
+    sanitizeString((firstCandidate as { text?: unknown }).text) || fallback
+  );
 }
 
 function sanitizePendingTranslation(value: unknown): PendingTranslation | null {
@@ -351,10 +317,4 @@ function sanitizePendingTranslation(value: unknown): PendingTranslation | null {
         ? raw.createdAt
         : Date.now()
   };
-}
-
-function isOpenAIReasoningEffort(
-  value: unknown
-): value is OpenAIReasoningEffort {
-  return value === 'minimal' || value === 'low' || value === 'medium' || value === 'high';
 }

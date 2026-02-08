@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getLanguageDisplayLabel,
   resolveSourceLanguagePreference,
   SOURCE_LANGUAGE_OPTIONS
 } from '../shared/languages';
+import { copyTextToClipboard } from '../shared/clipboard';
 import { getModelOptionsByProvider } from '../shared/modelOptions';
+import { getPageTranslateStatusText } from '../shared/pageTranslateStatusText';
+import { getProviderLabel } from '../shared/providerLabel';
 import { sendRuntimeMessage } from '../shared/runtime';
 import type {
   AppState,
@@ -31,6 +34,8 @@ const STORAGE_KEYS_TO_WATCH = new Set([
   'diipl.pageTranslateSettings'
 ]);
 
+const AUTO_SCROLL_RECENT_RESULT_WINDOW_MS = 60 * 1000;
+
 export const SidePanelApp = () => {
   const [state, setState] = useState<AppState | null>(null);
   const [activeTab, setActiveTab] = useState<PanelTab>('translate');
@@ -44,8 +49,15 @@ export const SidePanelApp = () => {
   const [isTranslatingInput, setIsTranslatingInput] = useState(false);
   const [isPageTranslating, setIsPageTranslating] = useState(false);
   const [isSavingPageSettings, setIsSavingPageSettings] = useState(false);
-  const [pageTranslateStatus, setPageTranslateStatus] = useState<string | null>(null);
-  const [pageSettings, setPageSettings] = useState<PageTranslateSettings | null>(null);
+  const [pageTranslateStatus, setPageTranslateStatus] = useState<string | null>(
+    null
+  );
+  const [pageSettings, setPageSettings] =
+    useState<PageTranslateSettings | null>(null);
+  const resultCardRef = useRef<HTMLElement | null>(null);
+  const shouldAutoScrollToResultRef = useRef(false);
+  const resultIdBeforeAutoScrollRef = useRef<string | null>(null);
+  const lastAutoScrolledResultIdRef = useRef<string | null>(null);
 
   const currentResult = state?.currentResult ?? null;
   const pendingTranslation = state?.pendingTranslation ?? null;
@@ -59,7 +71,9 @@ export const SidePanelApp = () => {
     [currentProvider, pageSettings?.openRouterCustomModels]
   );
   const selectedPageModel =
-    pageSettings?.modelByProvider[currentProvider] ?? currentModelDefaults[0] ?? '';
+    pageSettings?.modelByProvider[currentProvider] ??
+    currentModelDefaults[0] ??
+    '';
   const currentModelOptions = useMemo(() => {
     if (!selectedPageModel) {
       return currentModelDefaults;
@@ -69,7 +83,8 @@ export const SidePanelApp = () => {
       ? currentModelDefaults
       : [selectedPageModel, ...currentModelDefaults];
   }, [currentModelDefaults, selectedPageModel]);
-  const showResultTranslating = Boolean(pendingTranslation) || isTranslatingInput;
+  const showResultTranslating =
+    Boolean(pendingTranslation) || isTranslatingInput;
   const sourceLanguageResolution = useMemo(
     () =>
       resolveSourceLanguagePreference(
@@ -84,7 +99,10 @@ export const SidePanelApp = () => {
       return `入力言語を ${getLanguageDisplayLabel(inputSourceLanguage)} に固定します。`;
     }
 
-    if (sourceLanguageResolution.reason === 'detected' && sourceLanguageResolution.language) {
+    if (
+      sourceLanguageResolution.reason === 'detected' &&
+      sourceLanguageResolution.language
+    ) {
       return `自動判定: ${getLanguageDisplayLabel(sourceLanguageResolution.language)} として翻訳します。`;
     }
 
@@ -136,22 +154,20 @@ export const SidePanelApp = () => {
   }, [loadState]);
 
   useEffect(() => {
-    const listener: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (
-      changes,
-      areaName
-    ) => {
-      if (areaName !== 'local') {
-        return;
-      }
+    const listener: Parameters<typeof chrome.storage.onChanged.addListener>[0] =
+      (changes, areaName) => {
+        if (areaName !== 'local') {
+          return;
+        }
 
-      const hasRelevantChange = Object.keys(changes).some((key) =>
-        STORAGE_KEYS_TO_WATCH.has(key)
-      );
+        const hasRelevantChange = Object.keys(changes).some((key) =>
+          STORAGE_KEYS_TO_WATCH.has(key)
+        );
 
-      if (hasRelevantChange) {
-        void loadState();
-      }
-    };
+        if (hasRelevantChange) {
+          void loadState();
+        }
+      };
 
     chrome.storage.onChanged.addListener(listener);
 
@@ -164,15 +180,72 @@ export const SidePanelApp = () => {
     if (!pendingTranslation) {
       return;
     }
+    shouldAutoScrollToResultRef.current = true;
+    resultIdBeforeAutoScrollRef.current = currentResult?.id ?? null;
     setTranslateInputText(pendingTranslation.sourceText);
-  }, [pendingTranslation?.id]);
+  }, [pendingTranslation, currentResult?.id]);
 
   useEffect(() => {
     if (!currentResult || pendingTranslation) {
       return;
     }
     setTranslateInputText(currentResult.sourceText);
-  }, [currentResult?.id, pendingTranslation?.id]);
+  }, [currentResult, pendingTranslation]);
+
+  useEffect(() => {
+    if (activeTab !== 'translate') {
+      return;
+    }
+
+    if (
+      showResultTranslating ||
+      !currentResult ||
+      !currentResult.translatedText.trim()
+    ) {
+      return;
+    }
+
+    if (!shouldAutoScrollToResultRef.current) {
+      const isRecentResult =
+        Date.now() - currentResult.createdAt <=
+        AUTO_SCROLL_RECENT_RESULT_WINDOW_MS;
+      if (!isRecentResult) {
+        return;
+      }
+    }
+
+    if (lastAutoScrolledResultIdRef.current === currentResult.id) {
+      return;
+    }
+
+    if (
+      shouldAutoScrollToResultRef.current &&
+      currentResult.id === resultIdBeforeAutoScrollRef.current
+    ) {
+      return;
+    }
+
+    const target = resultCardRef.current;
+    if (!target) {
+      return;
+    }
+
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    window.requestAnimationFrame(() => {
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+        inline: 'nearest'
+      });
+    });
+
+    shouldAutoScrollToResultRef.current = false;
+    resultIdBeforeAutoScrollRef.current = currentResult.id;
+    lastAutoScrolledResultIdRef.current = currentResult.id;
+  }, [activeTab, currentResult, showResultTranslating]);
 
   const savePageSettings = async (
     nextPageSettings: PageTranslateSettings,
@@ -218,18 +291,24 @@ export const SidePanelApp = () => {
     );
   };
 
-  const savePageProvider = async (provider: TranslateProvider): Promise<void> => {
+  const savePageProvider = async (
+    provider: TranslateProvider
+  ): Promise<void> => {
     if (!pageSettings) {
       return;
     }
 
     const nextProvider: TranslateProvider =
-      provider === 'anthropic' || provider === 'openrouter' ? provider : 'openai';
+      provider === 'anthropic' || provider === 'openrouter'
+        ? provider
+        : 'openai';
     const nextProviderModelOptions = getModelOptionsByProvider(nextProvider, {
       openRouterCustomModels: pageSettings.openRouterCustomModels
     });
     const nextModel =
-      pageSettings.modelByProvider[nextProvider] ?? nextProviderModelOptions[0] ?? '';
+      pageSettings.modelByProvider[nextProvider] ??
+      nextProviderModelOptions[0] ??
+      '';
 
     const nextPageSettings: PageTranslateSettings = {
       ...pageSettings,
@@ -263,16 +342,9 @@ export const SidePanelApp = () => {
     }
 
     try {
-      await navigator.clipboard.writeText(value);
+      await copyTextToClipboard(value);
     } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = value;
-      textarea.style.position = 'fixed';
-      textarea.style.top = '-9999px';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      textarea.remove();
+      setError('コピーに失敗しました。');
     }
   };
 
@@ -311,6 +383,8 @@ export const SidePanelApp = () => {
     }
 
     setIsTranslatingInput(true);
+    shouldAutoScrollToResultRef.current = true;
+    resultIdBeforeAutoScrollRef.current = currentResult?.id ?? null;
     setError(null);
 
     const response = await sendRuntimeMessage<TranslationResult>({
@@ -324,6 +398,7 @@ export const SidePanelApp = () => {
     setIsTranslatingInput(false);
 
     if (!response.ok) {
+      shouldAutoScrollToResultRef.current = false;
       setError(response.error);
       return;
     }
@@ -343,12 +418,9 @@ export const SidePanelApp = () => {
   const controlPageTranslate = async (
     action: PageTranslateControlAction
   ): Promise<void> => {
-    if (action === 'start') {
-      setPageTranslateStatus('ページ翻訳を開始しています...');
-    }
-
-    if (action === 'retranslate') {
-      setPageTranslateStatus('再翻訳を開始しています...');
+    const requestingStatus = getPageTranslateStatusText(action, 'requesting');
+    if (requestingStatus) {
+      setPageTranslateStatus(requestingStatus);
     }
 
     setIsPageTranslating(true);
@@ -369,38 +441,9 @@ export const SidePanelApp = () => {
     }
 
     setError(null);
-
-    if (action === 'start') {
-      setPageTranslateStatus(
-        'ページ翻訳を開始しました。ページ上部の翻訳バーで進捗を確認できます。'
-      );
-      return;
-    }
-
-    if (action === 'retranslate') {
-      setPageTranslateStatus(
-        '再翻訳を開始しました。ページ上部の翻訳バーで進捗を確認できます。'
-      );
-      return;
-    }
-
-    if (action === 'toggle-original') {
-      setPageTranslateStatus('ページ上で原文/翻訳表示を切り替えました。');
-      return;
-    }
-
-    if (action === 'pause') {
-      setPageTranslateStatus('ページ翻訳を一時停止しました。');
-      return;
-    }
-
-    if (action === 'resume') {
-      setPageTranslateStatus('ページ翻訳を再開しました。');
-      return;
-    }
-
-    if (action === 'close') {
-      setPageTranslateStatus('ページ翻訳バーを閉じました。');
+    const completedStatus = getPageTranslateStatusText(action, 'completed');
+    if (completedStatus) {
+      setPageTranslateStatus(completedStatus);
     }
   };
 
@@ -443,7 +486,9 @@ export const SidePanelApp = () => {
                 value={currentProvider}
                 disabled={!pageSettings || isSavingPageSettings}
                 onChange={(event) => {
-                  void savePageProvider(event.target.value as TranslateProvider);
+                  void savePageProvider(
+                    event.target.value as TranslateProvider
+                  );
                 }}
               >
                 <option value="openai">OpenAI</option>
@@ -514,7 +559,10 @@ export const SidePanelApp = () => {
               ここを編集して、いつでも翻訳を実行できます。
             </p>
             <div className="input-source-row">
-              <label className="input-source-label" htmlFor="input-source-language">
+              <label
+                className="input-source-label"
+                htmlFor="input-source-language"
+              >
                 翻訳元言語
               </label>
               <select
@@ -522,7 +570,9 @@ export const SidePanelApp = () => {
                 className="input-source-select"
                 value={inputSourceLanguage}
                 onChange={(event) => {
-                  setInputSourceLanguage(event.target.value as SourceLanguageCode);
+                  setInputSourceLanguage(
+                    event.target.value as SourceLanguageCode
+                  );
                 }}
               >
                 {SOURCE_LANGUAGE_OPTIONS.map((option) => (
@@ -559,7 +609,12 @@ export const SidePanelApp = () => {
             </button>
           </div>
 
-          <article className="panel-card">
+          <article
+            ref={(element) => {
+              resultCardRef.current = element;
+            }}
+            className="panel-card"
+          >
             <div className="card-header-row">
               <h2>翻訳結果</h2>
               <button
@@ -573,14 +628,14 @@ export const SidePanelApp = () => {
               </button>
             </div>
             {showResultTranslating ? (
-              <p className="result-translating" role="status" aria-live="polite">
+              <output className="result-translating" aria-live="polite">
                 翻訳中
                 <span className="loading-dots" aria-hidden="true">
                   <span>.</span>
                   <span>.</span>
                   <span>.</span>
                 </span>
-              </p>
+              </output>
             ) : currentResult ? (
               <>
                 <p className="language-pair">
@@ -641,15 +696,3 @@ export const SidePanelApp = () => {
     </main>
   );
 };
-
-function getProviderLabel(provider: TranslateProvider): string {
-  if (provider === 'openai') {
-    return 'OpenAI';
-  }
-
-  if (provider === 'anthropic') {
-    return 'Anthropic';
-  }
-
-  return 'OpenRouter';
-}

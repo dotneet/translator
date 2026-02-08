@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   DEFAULT_PAGE_TRANSLATE_SETTINGS,
   DEFAULT_SETTINGS
@@ -32,11 +32,14 @@ export const OptionsApp = () => {
   const [settings, setSettings] = useState<ExtensionSettings>(DEFAULT_SETTINGS);
   const [excludedDomainsInput, setExcludedDomainsInput] = useState('');
 
-  const [pageSettings, setPageSettings] =
-    useState<PageTranslateSettings>(DEFAULT_PAGE_TRANSLATE_SETTINGS);
-  const [autoTranslateLanguagesInput, setAutoTranslateLanguagesInput] = useState('');
+  const [pageSettings, setPageSettings] = useState<PageTranslateSettings>(
+    DEFAULT_PAGE_TRANSLATE_SETTINGS
+  );
+  const [autoTranslateLanguagesInput, setAutoTranslateLanguagesInput] =
+    useState('');
   const [excludedHostsInput, setExcludedHostsInput] = useState('');
-  const [openRouterCustomModelsInput, setOpenRouterCustomModelsInput] = useState('');
+  const [openRouterCustomModelsInput, setOpenRouterCustomModelsInput] =
+    useState('');
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -45,7 +48,8 @@ export const OptionsApp = () => {
 
   const currentProvider = pageSettings.provider;
   const draftOpenRouterCustomModels = useMemo(
-    () => normalizeOpenRouterCustomModels(openRouterCustomModelsInput.split('\n')),
+    () =>
+      normalizeOpenRouterCustomModels(openRouterCustomModelsInput.split('\n')),
     [openRouterCustomModelsInput]
   );
   const currentProviderDefaults = useMemo(
@@ -56,7 +60,9 @@ export const OptionsApp = () => {
     [currentProvider, draftOpenRouterCustomModels]
   );
   const selectedModel =
-    pageSettings.modelByProvider[currentProvider] ?? currentProviderDefaults[0] ?? '';
+    pageSettings.modelByProvider[currentProvider] ??
+    currentProviderDefaults[0] ??
+    '';
 
   const currentModelOptions = useMemo(() => {
     const defaults = currentProviderDefaults;
@@ -64,14 +70,12 @@ export const OptionsApp = () => {
       return defaults;
     }
 
-    return defaults.includes(selectedModel) ? defaults : [selectedModel, ...defaults];
+    return defaults.includes(selectedModel)
+      ? defaults
+      : [selectedModel, ...defaults];
   }, [currentProviderDefaults, selectedModel]);
 
-  useEffect(() => {
-    void loadSettings();
-  }, []);
-
-  const loadSettings = async (): Promise<void> => {
+  const loadSettings = useCallback(async (): Promise<void> => {
     setLoading(true);
 
     const [baseResponse, pageResponse] = await Promise.all([
@@ -99,12 +103,20 @@ export const OptionsApp = () => {
     setExcludedDomainsInput(baseResponse.data.excludedDomains.join('\n'));
 
     setPageSettings(pageResponse.data);
-    setAutoTranslateLanguagesInput(pageResponse.data.autoTranslateLanguages.join('\n'));
+    setAutoTranslateLanguagesInput(
+      pageResponse.data.autoTranslateLanguages.join('\n')
+    );
     setExcludedHostsInput(pageResponse.data.excludedHosts.join('\n'));
-    setOpenRouterCustomModelsInput(pageResponse.data.openRouterCustomModels.join('\n'));
+    setOpenRouterCustomModelsInput(
+      pageResponse.data.openRouterCustomModels.join('\n')
+    );
 
     setError(null);
-  };
+  }, []);
+
+  useEffect(() => {
+    void loadSettings();
+  }, [loadSettings]);
 
   const save = async (): Promise<void> => {
     setSaving(true);
@@ -164,9 +176,13 @@ export const OptionsApp = () => {
     setExcludedDomainsInput(baseResponse.data.excludedDomains.join('\n'));
 
     setPageSettings(pageResponse.data);
-    setAutoTranslateLanguagesInput(pageResponse.data.autoTranslateLanguages.join('\n'));
+    setAutoTranslateLanguagesInput(
+      pageResponse.data.autoTranslateLanguages.join('\n')
+    );
     setExcludedHostsInput(pageResponse.data.excludedHosts.join('\n'));
-    setOpenRouterCustomModelsInput(pageResponse.data.openRouterCustomModels.join('\n'));
+    setOpenRouterCustomModelsInput(
+      pageResponse.data.openRouterCustomModels.join('\n')
+    );
 
     setError(null);
     setNotice('設定を保存しました。');
@@ -192,7 +208,8 @@ export const OptionsApp = () => {
           <article className="setting-card primary-card">
             <h2>翻訳エンジン（全機能共通）</h2>
             <p className="section-lead">
-              Provider / Model / API Key は、選択翻訳・入力翻訳・ページ翻訳すべてで共通利用されます。
+              Provider / Model / API Key
+              は、選択翻訳・入力翻訳・ページ翻訳すべてで共通利用されます。
             </p>
 
             <div className="two-column-grid">
@@ -205,12 +222,18 @@ export const OptionsApp = () => {
                   className="setting-select"
                   value={currentProvider}
                   onChange={(event) => {
-                    const nextProvider = event.target.value as TranslateProvider;
-                    const nextModelOptions = getModelOptionsByProvider(nextProvider, {
-                      openRouterCustomModels: draftOpenRouterCustomModels
-                    });
+                    const nextProvider = event.target
+                      .value as TranslateProvider;
+                    const nextModelOptions = getModelOptionsByProvider(
+                      nextProvider,
+                      {
+                        openRouterCustomModels: draftOpenRouterCustomModels
+                      }
+                    );
                     const nextModel =
-                      pageSettings.modelByProvider[nextProvider] ?? nextModelOptions[0] ?? '';
+                      pageSettings.modelByProvider[nextProvider] ??
+                      nextModelOptions[0] ??
+                      '';
 
                     setPageSettings((prev) => ({
                       ...prev,
@@ -329,7 +352,10 @@ export const OptionsApp = () => {
             </div>
 
             <div className="field-stack">
-              <label className="setting-label" htmlFor="openrouter-fixed-models">
+              <label
+                className="setting-label"
+                htmlFor="openrouter-fixed-models"
+              >
                 OpenRouter 固定モデル（常に選択可）
               </label>
               <textarea
@@ -341,7 +367,10 @@ export const OptionsApp = () => {
             </div>
 
             <div className="field-stack">
-              <label className="setting-label" htmlFor="openrouter-custom-models">
+              <label
+                className="setting-label"
+                htmlFor="openrouter-custom-models"
+              >
                 OpenRouter 追加モデル（1行に1つ）
               </label>
               <textarea
@@ -359,7 +388,10 @@ export const OptionsApp = () => {
             </div>
 
             <div className="field-stack">
-              <label className="setting-label" htmlFor="openai-reasoning-effort">
+              <label
+                className="setting-label"
+                htmlFor="openai-reasoning-effort"
+              >
                 OpenAI reasoning effort
               </label>
               <select
@@ -367,7 +399,8 @@ export const OptionsApp = () => {
                 className="setting-select"
                 value={pageSettings.openAIReasoningEffort}
                 onChange={(event) => {
-                  const nextEffort = event.target.value as OpenAIReasoningEffort;
+                  const nextEffort = event.target
+                    .value as OpenAIReasoningEffort;
                   setPageSettings((prev) => ({
                     ...prev,
                     openAIReasoningEffort: nextEffort
@@ -381,12 +414,16 @@ export const OptionsApp = () => {
                 ))}
               </select>
               <p className="hint-text">
-                OpenAI利用時のみ有効です。Anthropic / OpenRouter では無視されます。
+                OpenAI利用時のみ有効です。Anthropic / OpenRouter
+                では無視されます。
               </p>
             </div>
 
             <div className="field-stack">
-              <label className="setting-label" htmlFor="translation-style-prompt">
+              <label
+                className="setting-label"
+                htmlFor="translation-style-prompt"
+              >
                 翻訳スタイル指定プロンプト（任意）
               </label>
               <textarea
@@ -408,7 +445,8 @@ export const OptionsApp = () => {
             </div>
 
             <p className="hint-text">
-              APIキーは `chrome.storage.local` に保存されます。運用環境ではキー管理ポリシーに従ってください。
+              APIキーは `chrome.storage.local`
+              に保存されます。運用環境ではキー管理ポリシーに従ってください。
             </p>
           </article>
 
@@ -442,7 +480,8 @@ export const OptionsApp = () => {
                   className="setting-select"
                   value={pageSettings.defaultTargetLang}
                   onChange={(event) => {
-                    const nextTargetLanguage = event.target.value as TargetLanguageCode;
+                    const nextTargetLanguage = event.target
+                      .value as TargetLanguageCode;
                     setPageSettings((prev) => ({
                       ...prev,
                       defaultTargetLang: nextTargetLanguage
@@ -466,7 +505,8 @@ export const OptionsApp = () => {
                   className="setting-select"
                   value={settings.targetLanguage}
                   onChange={(event) => {
-                    const nextTargetLanguage = event.target.value as TargetLanguageCode;
+                    const nextTargetLanguage = event.target
+                      .value as TargetLanguageCode;
                     setSettings((prev) => ({
                       ...prev,
                       targetLanguage: nextTargetLanguage
@@ -538,7 +578,9 @@ export const OptionsApp = () => {
               }}
               placeholder="example.com\nintranet.local"
             />
-            <p className="hint-text">一致またはサブドメイン一致で除外されます。</p>
+            <p className="hint-text">
+              一致またはサブドメイン一致で除外されます。
+            </p>
           </article>
 
           <div className="action-row">
