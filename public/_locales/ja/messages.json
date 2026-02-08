@@ -107,6 +107,39 @@
   "options_hint_translation_style_prompt": {
     "message": "スタイル指定は全翻訳機能で共通適用されます。"
   },
+  "options_section_translation_styles": {
+    "message": "翻訳スタイル"
+  },
+  "options_hint_translation_styles": {
+    "message": "入力翻訳で使うスタイルを追加・編集できます。デフォルトは未選択機能でも利用されます。"
+  },
+  "options_label_translation_style_name": {
+    "message": "スタイル名"
+  },
+  "options_label_default_translation_style": {
+    "message": "デフォルト"
+  },
+  "options_action_add_translation_style": {
+    "message": "スタイルを追加"
+  },
+  "options_action_remove_translation_style": {
+    "message": "削除"
+  },
+  "options_default_translation_style_name": {
+    "message": "新しいスタイル $1"
+  },
+  "options_error_translation_style_count_min": {
+    "message": "翻訳スタイルは最低1件必要です。"
+  },
+  "options_error_translation_style_count_max": {
+    "message": "翻訳スタイルは最大20件までです。"
+  },
+  "options_error_translation_style_name_required": {
+    "message": "翻訳スタイル名を入力してください。"
+  },
+  "options_error_translation_style_name_duplicate": {
+    "message": "翻訳スタイル名が重複しています。別の名前を設定してください。"
+  },
   "options_hint_api_key_storage": {
     "message": "APIキーは chrome.storage.local に保存されます。運用環境ではキー管理ポリシーに従ってください。"
   },
@@ -167,6 +200,10 @@
     "message": "ここを編集して、いつでも翻訳を実行できます。"
   },
   "sidepanel_label_source_language": { "message": "翻訳元言語" },
+  "sidepanel_label_translation_style": { "message": "翻訳スタイル" },
+  "sidepanel_translation_style_aria_label": {
+    "message": "translation style"
+  },
   "sidepanel_input_placeholder": { "message": "翻訳したいテキストを入力" },
   "sidepanel_action_translate": { "message": "翻訳" },
   "sidepanel_action_translating": { "message": "翻訳中..." },

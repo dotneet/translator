@@ -4,6 +4,7 @@ import type {
   PageTranslateControlAction,
   PageTranslateSettings,
   SourceLanguageCode,
+  TranslationStyleProfile,
   TranslateProvider,
   TranslationResult,
   UiLocale
@@ -19,6 +20,8 @@ interface TranslateTabProps {
   inputSourceLanguage: SourceLanguageCode;
   sourceLanguageHint: string;
   translateInputText: string;
+  inputStyleProfiles: TranslationStyleProfile[];
+  selectedInputStyleId: string;
   isTranslatingInput: boolean;
   showResultTranslating: boolean;
   currentResult: TranslationResult | null;
@@ -29,6 +32,7 @@ interface TranslateTabProps {
   onPageTranslateControl: (action: PageTranslateControlAction) => void;
   onInputSourceLanguageChange: (sourceLanguage: SourceLanguageCode) => void;
   onTranslateInputTextChange: (text: string) => void;
+  onInputStyleChange: (styleProfileId: string) => void;
   onTranslateFromInput: () => void;
   onCopyTranslatedText: () => void;
 }
@@ -43,6 +47,8 @@ export function TranslateTab({
   inputSourceLanguage,
   sourceLanguageHint,
   translateInputText,
+  inputStyleProfiles,
+  selectedInputStyleId,
   isTranslatingInput,
   showResultTranslating,
   currentResult,
@@ -53,6 +59,7 @@ export function TranslateTab({
   onPageTranslateControl,
   onInputSourceLanguageChange,
   onTranslateInputTextChange,
+  onInputStyleChange,
   onTranslateFromInput,
   onCopyTranslatedText
 }: TranslateTabProps) {
@@ -170,6 +177,25 @@ export function TranslateTab({
       </article>
 
       <div className="middle-action-row">
+        <label className="sr-only" htmlFor="input-translation-style">
+          {t('sidepanel_label_translation_style')}
+        </label>
+        <select
+          id="input-translation-style"
+          className="middle-style-select"
+          aria-label={t('sidepanel_translation_style_aria_label')}
+          value={selectedInputStyleId}
+          disabled={isTranslatingInput || inputStyleProfiles.length === 0}
+          onChange={(event) => {
+            onInputStyleChange(event.target.value);
+          }}
+        >
+          {inputStyleProfiles.map((styleProfile) => (
+            <option key={styleProfile.id} value={styleProfile.id}>
+              {styleProfile.name}
+            </option>
+          ))}
+        </select>
         <button
           type="button"
           className={`bridge-translate-button${isTranslatingInput ? ' is-loading' : ''}`}

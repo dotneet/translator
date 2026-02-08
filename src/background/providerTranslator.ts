@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { t } from '../shared/i18n';
 import { LANGUAGE_LABELS_EN } from '../shared/languages';
 import { getProviderLabel } from '../shared/providerLabel';
+import { resolveTranslationStylePrompt } from '../shared/translationStyles';
 import type {
   LanguageCode,
   PageTranslateSettings,
@@ -17,6 +18,7 @@ interface TranslateBatchInput {
   settings: PageTranslateSettings;
   targetLanguage: LanguageCode;
   sourceLanguage?: LanguageCode;
+  styleProfileId?: string;
 }
 
 export async function translateBatchWithProvider(
@@ -28,7 +30,11 @@ export async function translateBatchWithProvider(
 
   const model = createLanguageModel(input.settings);
   const normalizedTexts = input.texts.map((text) => text.trim());
-  const stylePrompt = input.settings.translationStylePrompt.trim();
+  const stylePrompt = resolveTranslationStylePrompt(
+    input.settings.translationStyleProfiles,
+    input.settings.defaultTranslationStyleId,
+    input.styleProfileId
+  );
   const schema = createTranslationsSchema(normalizedTexts.length);
 
   try {

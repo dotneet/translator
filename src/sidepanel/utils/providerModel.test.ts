@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PageTranslateSettings } from '../../shared/types';
+import { createDefaultTranslationStyleProfiles } from '../../shared/translationStyles';
 import {
   buildNextSettingsForPageModel,
   buildNextSettingsForPageProvider,
@@ -24,7 +25,9 @@ const baseSettings: PageTranslateSettings = {
     openrouter: ''
   },
   openAIReasoningEffort: 'medium',
-  translationStylePrompt: ''
+  translationStyleProfiles: createDefaultTranslationStyleProfiles(),
+  defaultTranslationStyleId: 'style-standard',
+  sidepanelInputStyleId: 'style-standard'
 };
 
 describe('providerModel utils', () => {

@@ -6,6 +6,10 @@ import type {
 } from './types';
 import { normalizeOpenRouterCustomModels } from './modelOptions';
 import { normalizeTargetLanguageCode } from './languages';
+import {
+  resolveTranslationStyleSelection,
+  sanitizeTranslationStyleProfiles
+} from './translationStyles';
 
 export function sanitizeExtensionSettings(
   settings: ExtensionSettings,
@@ -26,6 +30,17 @@ export function sanitizePageTranslateSettings(
   defaults: PageTranslateSettings
 ): PageTranslateSettings {
   const provider = sanitizeTranslateProvider(settings.provider);
+  const translationStyleProfiles = sanitizeTranslationStyleProfiles(
+    settings.translationStyleProfiles,
+    defaults.translationStyleProfiles
+  );
+  const translationStyleSelection = resolveTranslationStyleSelection(
+    translationStyleProfiles,
+    sanitizeString(settings.defaultTranslationStyleId) ||
+      defaults.defaultTranslationStyleId,
+    sanitizeString(settings.sidepanelInputStyleId) ||
+      defaults.sidepanelInputStyleId
+  );
 
   return {
     enabled: Boolean(settings.enabled),
@@ -62,7 +77,10 @@ export function sanitizePageTranslateSettings(
     )
       ? settings.openAIReasoningEffort
       : defaults.openAIReasoningEffort,
-    translationStylePrompt: sanitizePrompt(settings.translationStylePrompt)
+    translationStyleProfiles,
+    defaultTranslationStyleId:
+      translationStyleSelection.defaultTranslationStyleId,
+    sidepanelInputStyleId: translationStyleSelection.sidepanelInputStyleId
   };
 }
 
@@ -90,15 +108,6 @@ export function sanitizeString(value: unknown): string {
     return '';
   }
   return value.trim();
-}
-
-export function sanitizePrompt(value: unknown): string {
-  if (typeof value !== 'string') {
-    return '';
-  }
-
-  const normalized = value.replace(/\r\n/g, '\n').trim();
-  return normalized.length <= 2000 ? normalized : normalized.slice(0, 2000);
 }
 
 export function isOpenAIReasoningEffort(

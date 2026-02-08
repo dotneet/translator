@@ -22,7 +22,8 @@ import { translateBatchWithProvider } from './providerTranslator';
 export async function translateAndPersist(
   sourceText: string,
   sourceUrl?: string,
-  sourceLanguagePreference: SourceLanguageCode = 'auto'
+  sourceLanguagePreference: SourceLanguageCode = 'auto',
+  styleProfileId?: string
 ): Promise<TranslationResult> {
   const [settings, pageSettings] = await Promise.all([
     getSettings(),
@@ -42,7 +43,8 @@ export async function translateAndPersist(
     texts: [sourceText],
     settings: pageSettings,
     targetLanguage: resolvedTargetLanguage,
-    sourceLanguage: resolvedSourceLanguage ?? undefined
+    sourceLanguage: resolvedSourceLanguage ?? undefined,
+    styleProfileId
   });
 
   const translation = createTranslationResult({
@@ -72,8 +74,8 @@ export function createTranslationResult(input: {
   targetLanguage: LanguageCode;
   sourceUrl?: string;
 }): TranslationResult {
-  const sourceText = normalizeText(input.sourceText, 800);
-  const translatedText = normalizeText(input.translatedText, 800) || sourceText;
+  const sourceText = normalizeText(input.sourceText);
+  const translatedText = normalizeText(input.translatedText) || sourceText;
   const sourceLanguage =
     input.sourceLanguage ??
     detectLikelyLanguageCode(sourceText) ??
@@ -90,10 +92,6 @@ export function createTranslationResult(input: {
   };
 }
 
-function normalizeText(value: string, maxLength: number): string {
-  const compact = value.replace(/\s+/g, ' ').trim();
-  if (compact.length <= maxLength) {
-    return compact;
-  }
-  return `${compact.slice(0, maxLength)}...`;
+function normalizeText(value: string): string {
+  return value.trim();
 }

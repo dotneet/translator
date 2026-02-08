@@ -1,169 +1,169 @@
 # Wild Rabbit (diipl)
 
-`Wild Rabbit` は、選択テキスト翻訳とページ全体翻訳を提供する Chrome 拡張（Manifest V3）です。  
-TypeScript + React + Vite で構成され、翻訳処理は Vercel AI SDK 経由で `OpenAI` / `Anthropic` / `OpenRouter` を利用します。
+`Wild Rabbit` is a Chrome extension (Manifest V3) that provides selected-text translation and full-page translation.  
+It is built with TypeScript + React + Vite, and translation requests are handled through the Vercel AI SDK using `OpenAI`, `Anthropic`, and `OpenRouter`.
 
-## 主な機能
+## Key Features
 
-- 選択テキスト翻訳
-  - Webページでテキストを選択するとクイックバーを表示
-  - `即翻訳` / `コピー` / `パネルで開く` を実行可能
-- 入力テキスト翻訳
-  - サイドパネルまたはポップアップから任意テキストを翻訳
-  - 翻訳元言語は `自動判定` または明示指定
-- ページ全体翻訳
-  - サイドパネル・ポップアップ・右クリックメニュー・ショートカットから開始
-  - 進捗バーで `一時停止` / `再開` / `原文表示切替` / `再翻訳` / `閉じる` を操作可能
-  - 動的に追加されたテキスト（DOM更新）も追従翻訳
-- 履歴管理
-  - 翻訳履歴を `chrome.storage.local` に保存（最大 50 件）
-  - 履歴タブから再表示、全件クリアに対応
-- 設定画面
-  - Provider / Model / API Key / 翻訳スタイル / 自動ページ翻訳ルールを設定
+- Selected text translation
+  - Shows a quick bar when you select text on a webpage
+  - Supports `Instant Translate`, `Copy`, and `Open in Panel`
+- Input text translation
+  - Translate arbitrary text from the side panel or popup
+  - Source language can be `auto` detection or explicitly selected
+- Full-page translation
+  - Start from the side panel, popup, context menu, or keyboard shortcut
+  - Control `Pause`, `Resume`, `Toggle Original`, `Retranslate`, and `Close` from the progress bar
+  - Follows and translates dynamically added text (DOM updates)
+- History management
+  - Stores translation history in `chrome.storage.local` (up to 50 items)
+  - Reopen entries and clear all history from the History tab
+- Options page
+  - Configure Provider / Model / API Key / Translation style / Auto page translation rules
 
-## 前提環境
+## Prerequisites
 
 - Node.js `>= 24`
-- npm（Node.js に同梱）
-- Google Chrome（最新版推奨）
+- npm (bundled with Node.js)
+- Google Chrome (latest recommended)
 
-## セットアップ
+## Setup
 
 ```bash
 npm install
 ```
 
-`npm install` 後、`prepare` スクリプトで `lefthook install` が実行され、`pre-commit` hook が自動セットアップされます。
+After `npm install`, the `prepare` script runs `lefthook install` and automatically sets up the `pre-commit` hook.
 
-## 開発コマンド
+## Development Commands
 
 ```bash
-npm run dev        # Vite 開発サーバー（UI確認用途）
-npm run typecheck  # TypeScript 型チェック
-npm run build      # 型チェック + 拡張ビルド（dist 出力）
-npm run format      # Biome で全体整形
-npm run format:check # Biome で整形差分チェック
-npm run lint:staged  # staged ファイルのみ Biome lint（hook用）
-npm run lint        # Biome lint（手動確認用途）
-npm run test        # Vitest 実行
+npm run dev          # Vite dev server (for UI iteration)
+npm run typecheck    # TypeScript type check
+npm run build        # Type check + extension build (outputs to dist)
+npm run format       # Format all files with Biome
+npm run format:check # Check formatting differences with Biome
+npm run lint:staged  # Biome lint for staged files only (for hooks)
+npm run lint         # Biome lint (manual checks)
+npm run test         # Run Vitest
 ```
 
-## コード品質運用（段階導入）
+## Code Quality Workflow (Phased Rollout)
 
-- Phase 1（完了）
-  - `pre-commit` で `Biome formatter` を強制
-  - `stage_fixed: true` により自動修正後の差分を再ステージ
-- Phase 2（完了）
-  - 既存 lint 違反を解消
-  - `pre-commit` で staged ファイルに `Biome lint` を追加
-  - formatter + lint の二段チェックでコミット前検証
+- Phase 1 (completed)
+  - Enforce `Biome formatter` in `pre-commit`
+  - `stage_fixed: true` restages files after auto-fix
+- Phase 2 (completed)
+  - Resolved existing lint violations
+  - Added `Biome lint` for staged files in `pre-commit`
+  - Commit-time validation with formatter + lint checks
 
-## Chrome への読み込み（開発版）
+## Load into Chrome (Development Build)
 
-1. プロジェクトルートでビルドします。
+1. Build the extension in the project root.
 ```bash
 npm run build
 ```
-2. Chrome で `chrome://extensions` を開きます。
-3. 右上の「デベロッパーモード」を有効化します。
-4. 「パッケージ化されていない拡張機能を読み込む」をクリックします。
-5. このリポジトリの `dist` ディレクトリを選択します。
-6. 拡張カードに `Wild Rabbit` が表示されれば完了です。
+2. Open `chrome://extensions` in Chrome.
+3. Enable Developer mode in the top-right corner.
+4. Click "Load unpacked".
+5. Select the `dist` directory of this repository.
+6. Confirm that `Wild Rabbit` appears in the extension list.
 
-コード変更後は `npm run build` を再実行し、`chrome://extensions` で拡張を再読み込みしてください。
+After code changes, rerun `npm run build` and reload the extension from `chrome://extensions`.
 
-## 設定項目（Options）
+## Options
 
-`chrome://extensions` -> `Wild Rabbit` の「拡張機能のオプション」から設定します。
+Open `chrome://extensions` -> `Wild Rabbit` -> "Extension options".
 
-- 翻訳エンジン（全機能共通）
+- Translation engine (shared by all features)
   - Provider: `OpenAI` / `Anthropic` / `OpenRouter`
-  - Model: Providerごとのモデルを選択
-  - API Key: 各Providerのキーを保存
+  - Model: Select a model per provider
+  - API Key: Save each provider key
   - OpenAI reasoning effort: `minimal` / `low` / `medium` / `high`
-  - 翻訳スタイル指定プロンプト（任意）
-- ページ翻訳の自動化
-  - `ページを自動翻訳する` の ON/OFF（デフォルト OFF）
-  - 自動翻訳するページ言語（1行1件、例: `en`）
-  - 自動翻訳しないサイト（host単位）
-  - ページ翻訳先言語
-- 履歴と保存ポリシー
-  - 履歴保存 ON/OFF
-  - 履歴を保存しないドメイン（完全一致またはサブドメイン一致）
+  - Translation style prompt (optional)
+- Full-page translation automation
+  - Toggle `Auto-translate pages` ON/OFF (default: OFF)
+  - Languages to auto-translate (one per line, for example `en`)
+  - Sites to exclude from auto-translation (host-based)
+  - Target language for page translation
+- History and storage policy
+  - History save ON/OFF
+  - Domains excluded from history (exact match or subdomain match)
 
-## モデル一覧（2026-02-08 時点の実装）
+## Model List (Implementation as of 2026-02-08)
 
 - OpenAI: `gpt-5.1`, `gpt-5.2`, `gpt-5-mini`, `gpt-5-nano`
 - Anthropic: `claude-opus-4-6`, `claude-sonnet-4-5-20250929`, `claude-haiku-4-5-20251001`
-- OpenRouter 固定モデル:
+- OpenRouter fixed models:
   - `openai/gpt-oss-120b:nitro`
   - `openai/gpt-oss-20b:nitro`
   - `x-ai/grok-4.1-fast`
   - `google/gemini-3-flash-preview`
-- OpenRouter 追加モデル:
-  - Options 画面で改行区切り入力すると選択肢へ追加可能
+- OpenRouter additional models:
+  - Add newline-separated model IDs in the Options page to include them in the selectable list
 
-## 対応言語
+## Supported Languages
 
 `ja`, `en`, `zh`, `ko`, `es`, `fr`, `de`, `it`, `pt`, `ru`, `ar`, `hi`  
-翻訳先・翻訳元ともに `auto`（ブラウザ設定/入力文判定）を選択できます。
+You can choose `auto` for both source and target languages (browser/input-based detection).
 
-## UI 国際化（i18n）
+## UI Internationalization (i18n)
 
-- UI 文言は Chrome 拡張標準の `chrome.i18n` を使用します。
-- メッセージカタログは `public/_locales/en/messages.json` と `public/_locales/ja/messages.json` を利用します。
-- 未対応 UI ロケール（例: `fr-FR`）は `default_locale: "en"` により英語へフォールバックします。
-- キー命名は `snake_case` を使用し、動的文言は `$1`, `$2` のプレースホルダで管理します。
+- UI strings use Chrome extension standard `chrome.i18n`.
+- Message catalogs are `public/_locales/en/messages.json` and `public/_locales/ja/messages.json`.
+- Unsupported UI locales (for example `fr-FR`) fall back to English via `default_locale: "en"`.
+- Keys use `snake_case`, and dynamic strings use `$1`, `$2` placeholders.
 
-## 操作ショートカットとメニュー
+## Shortcuts and Menus
 
-- キーボードショートカット
-  - `Ctrl/Cmd + Shift + T`: 選択テキスト翻訳
-  - `Ctrl/Cmd + Shift + P`: ページ全体翻訳
-- 右クリックメニュー
-  - 選択時: `Wild Rabbitで翻訳する`
-  - ページ上: `このページを翻訳`
+- Keyboard shortcuts
+  - `Ctrl/Cmd + Shift + T`: Translate selected text
+  - `Ctrl/Cmd + Shift + P`: Translate full page
+- Context menu
+  - On selected text: `Translate with Wild Rabbit`
+  - On page: `Translate this page`
 
-## デフォルト設定
+## Default Settings
 
-- 選択翻訳先: `ja`
-- 履歴保存: `ON`
-- 自動ページ翻訳: `OFF`
-- 自動ページ翻訳対象言語: `en`
-- ページ翻訳先: `ja`
-- 既定Provider: `OpenAI`
-- 既定モデル
+- Selected text target language: `ja`
+- Save history: `ON`
+- Auto page translation: `OFF`
+- Auto page source languages: `en`
+- Full-page target language: `ja`
+- Default provider: `OpenAI`
+- Default models
   - OpenAI: `gpt-5.1`
   - Anthropic: `claude-sonnet-4-5-20250929`
   - OpenRouter: `openai/gpt-oss-120b:nitro`
 
-## 注意事項
+## Notes
 
-- APIキーは `chrome.storage.local` に保存されます。
-- ページ全体翻訳コマンドは `http/https` ページのみ対象です。`chrome://` などの制限ページでは実行できません。
-- APIキー未設定や無効キー時は、Providerごとにエラーメッセージを表示します。
+- API keys are stored in `chrome.storage.local`.
+- The full-page translation command works only on `http/https` pages. Restricted pages such as `chrome://` are unsupported.
+- If an API key is missing or invalid, provider-specific error messages are shown.
 
-## ディレクトリ構成
+## Directory Structure
 
-- `public/manifest.json`: 拡張マニフェスト
-- `public/content-loader.js`: content module ローダー
-- `src/background/main.ts`: service worker / command / runtime message 制御
-- `src/background/providerTranslator.ts`: Provider 経由翻訳実行
-- `src/content/main.ts`: 選択クイックバーとページ内UI制御
-- `src/content/pageTranslate.ts`: ページ全体翻訳コントローラ
-- `src/sidepanel/*`: サイドパネル UI（翻訳 / 履歴）
-- `src/popup/*`: ポップアップ UI
-- `src/options/*`: 設定 UI
-- `src/shared/*`: 型・ストレージ・言語判定・モデル定義
+- `public/manifest.json`: Extension manifest
+- `public/content-loader.js`: Content module loader
+- `src/background/main.ts`: Service worker / command / runtime message control
+- `src/background/providerTranslator.ts`: Provider-based translation execution
+- `src/content/main.ts`: Selection quick bar and in-page UI control
+- `src/content/pageTranslate.ts`: Full-page translation controller
+- `src/sidepanel/*`: Side panel UI (translation / history)
+- `src/popup/*`: Popup UI
+- `src/options/*`: Options UI
+- `src/shared/*`: Types, storage, language detection, model definitions
 
-## トラブルシュート
+## Troubleshooting
 
-- `dist` を読み込めない
-  - `npm run build` が成功しているか確認してください。
-- 翻訳が開始できない
-  - Options で Provider と API Key が正しいか確認してください。
-  - `chrome://extensions` で拡張を再読み込みして再試行してください。
-- ページ翻訳が一部ページで失敗する
-  - `chrome://` などの Chrome 制限ページは対象外です。
-- Git hook が動かない
-  - `npm run prepare` を実行して `lefthook` を再インストールしてください。
+- Cannot load `dist`
+  - Verify that `npm run build` completed successfully.
+- Translation does not start
+  - Verify Provider and API Key in Options.
+  - Reload the extension in `chrome://extensions` and try again.
+- Full-page translation fails on some pages
+  - Chrome restricted pages such as `chrome://` are outside the supported scope.
+- Git hook does not run
+  - Run `npm run prepare` to reinstall `lefthook`.

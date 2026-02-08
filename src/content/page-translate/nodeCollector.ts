@@ -200,7 +200,7 @@ function shouldTranslateNode(node: Text): boolean {
     return false;
   }
 
-  if (parent.closest('#diipl-quickbar-root, #diipl-toast-root')) {
+  if (parent.closest('#diipl-toast-root')) {
     return false;
   }
 

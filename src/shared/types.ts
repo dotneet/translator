@@ -53,6 +53,12 @@ export interface ExtensionSettings {
   excludedDomains: string[];
 }
 
+export interface TranslationStyleProfile {
+  id: string;
+  name: string;
+  prompt: string;
+}
+
 export interface PageTranslateSettings {
   enabled: boolean;
   autoTranslateLanguages: string[];
@@ -63,7 +69,9 @@ export interface PageTranslateSettings {
   openRouterCustomModels: string[];
   apiKeys: Record<TranslateProvider, string>;
   openAIReasoningEffort: OpenAIReasoningEffort;
-  translationStylePrompt: string;
+  translationStyleProfiles: TranslationStyleProfile[];
+  defaultTranslationStyleId: string;
+  sidepanelInputStyleId: string;
 }
 
 export interface AppState {
@@ -95,6 +103,7 @@ export type RuntimeRequest =
         text: string;
         sourceUrl?: string;
         sourceLanguage?: SourceLanguageCode;
+        styleProfileId?: string;
       };
     }
   | {

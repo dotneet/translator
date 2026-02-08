@@ -47,15 +47,25 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     info.selectionText
   ) {
     const selectionText = info.selectionText;
+    const tabId = tab?.id;
 
     void (async () => {
+      if (tabId !== undefined) {
+        try {
+          await openSidePanel(tabId, 'translate');
+        } catch (error) {
+          const message =
+            error instanceof Error ? error.message : String(error);
+          console.warn(
+            '[diipl] failed to open side panel before selection translate:',
+            message
+          );
+        }
+      }
+
       const result = await translateAndPersist(selectionText, tab?.url);
       await setCurrentResult(result);
       await setPanelTab('translate');
-
-      if (tab?.id !== undefined) {
-        await openSidePanel(tab.id, 'translate');
-      }
     })().catch((error: unknown) => {
       const message = error instanceof Error ? error.message : String(error);
       console.error('[diipl] context menu selection handler error:', message);

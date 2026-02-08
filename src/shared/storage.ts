@@ -12,6 +12,7 @@ import {
   sanitizePageTranslateSettings,
   sanitizeString
 } from './settingsSanitizer';
+import { createDefaultTranslationStyleProfiles } from './translationStyles';
 
 const STORAGE_KEYS = {
   settings: 'diipl.settings',
@@ -39,6 +40,11 @@ const DEFAULT_API_KEYS: PageTranslateSettings['apiKeys'] = {
 const DEFAULT_OPENAI_REASONING_EFFORT: PageTranslateSettings['openAIReasoningEffort'] =
   'medium';
 
+const DEFAULT_TRANSLATION_STYLE_PROFILES =
+  createDefaultTranslationStyleProfiles();
+const DEFAULT_TRANSLATION_STYLE_ID =
+  DEFAULT_TRANSLATION_STYLE_PROFILES[0]?.id ?? '';
+
 export const DEFAULT_PAGE_TRANSLATE_SETTINGS: PageTranslateSettings = {
   enabled: false,
   autoTranslateLanguages: ['en'],
@@ -53,7 +59,9 @@ export const DEFAULT_PAGE_TRANSLATE_SETTINGS: PageTranslateSettings = {
     ...DEFAULT_API_KEYS
   },
   openAIReasoningEffort: DEFAULT_OPENAI_REASONING_EFFORT,
-  translationStylePrompt: ''
+  translationStyleProfiles: DEFAULT_TRANSLATION_STYLE_PROFILES,
+  defaultTranslationStyleId: DEFAULT_TRANSLATION_STYLE_ID,
+  sidepanelInputStyleId: DEFAULT_TRANSLATION_STYLE_ID
 };
 
 export const DEFAULT_PANEL_TAB: PanelTab = 'translate';
@@ -134,9 +142,15 @@ export async function getPageTranslateSettings(): Promise<PageTranslateSettings>
     openAIReasoningEffort:
       settings.openAIReasoningEffort ??
       DEFAULT_PAGE_TRANSLATE_SETTINGS.openAIReasoningEffort,
-    translationStylePrompt:
-      settings.translationStylePrompt ??
-      DEFAULT_PAGE_TRANSLATE_SETTINGS.translationStylePrompt
+    translationStyleProfiles:
+      settings.translationStyleProfiles ??
+      DEFAULT_PAGE_TRANSLATE_SETTINGS.translationStyleProfiles,
+    defaultTranslationStyleId:
+      settings.defaultTranslationStyleId ??
+      DEFAULT_PAGE_TRANSLATE_SETTINGS.defaultTranslationStyleId,
+    sidepanelInputStyleId:
+      settings.sidepanelInputStyleId ??
+      DEFAULT_PAGE_TRANSLATE_SETTINGS.sidepanelInputStyleId
   };
 
   return sanitizePageTranslateSettings(merged, DEFAULT_PAGE_TRANSLATE_SETTINGS);

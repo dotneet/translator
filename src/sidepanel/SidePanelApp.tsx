@@ -141,8 +141,8 @@ export const SidePanelApp = () => {
 
   const savePageSettings = async (
     nextPageSettings: PageTranslateSettings,
-    successMessage: string
-  ): Promise<void> => {
+    successMessage?: string
+  ): Promise<boolean> => {
     setIsSavingPageSettings(true);
 
     const response = await sendRuntimeMessage<PageTranslateSettings>({
@@ -156,12 +156,15 @@ export const SidePanelApp = () => {
 
     if (!response.ok) {
       setError(response.error);
-      return;
+      return false;
     }
 
     setPageSettings(response.data);
     setError(null);
-    setPageTranslateStatus(successMessage);
+    if (successMessage) {
+      setPageTranslateStatus(successMessage);
+    }
+    return true;
   };
 
   const savePageModel = async (model: string): Promise<void> => {
@@ -198,6 +201,21 @@ export const SidePanelApp = () => {
         getProviderLabel(nextPageSettings.provider)
       ])
     );
+  };
+
+  const saveInputStyle = async (styleProfileId: string): Promise<void> => {
+    if (!pageSettings) {
+      return;
+    }
+
+    if (pageSettings.sidepanelInputStyleId === styleProfileId) {
+      return;
+    }
+
+    await savePageSettings({
+      ...pageSettings,
+      sidepanelInputStyleId: styleProfileId
+    });
   };
 
   const onTabClick = async (tab: PanelTab): Promise<void> => {
@@ -265,7 +283,8 @@ export const SidePanelApp = () => {
       type: 'TRANSLATE_TEXT',
       payload: {
         text,
-        sourceLanguage: sourceLanguageResolution.language ?? 'auto'
+        sourceLanguage: sourceLanguageResolution.language ?? 'auto',
+        styleProfileId: pageSettings?.sidepanelInputStyleId
       }
     });
 
@@ -375,6 +394,11 @@ export const SidePanelApp = () => {
           }}
           onInputSourceLanguageChange={setInputSourceLanguage}
           onTranslateInputTextChange={setTranslateInputText}
+          inputStyleProfiles={pageSettings?.translationStyleProfiles ?? []}
+          selectedInputStyleId={pageSettings?.sidepanelInputStyleId ?? ''}
+          onInputStyleChange={(styleProfileId) => {
+            void saveInputStyle(styleProfileId);
+          }}
           onTranslateFromInput={() => {
             void translateFromInput();
           }}

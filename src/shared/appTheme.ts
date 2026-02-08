@@ -19,9 +19,6 @@ export const APP_THEME = {
 export const APP_GRADIENTS = {
   panelBackground:
     'radial-gradient(circle at 86% -10%, rgba(249, 230, 54, 0.22), transparent 38%), radial-gradient(circle at 10% 0%, rgba(175, 226, 248, 0.65), transparent 42%), linear-gradient(165deg, #eff8ff, #f8fbff 48%, #eef2ff)',
-  quickbarBackground: 'linear-gradient(145deg, #5A6EAD, #3F4E8D)',
-  quickbarButton:
-    'linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.16))',
   barBackground: 'linear-gradient(145deg, #ffffff, #eef6ff 70%)',
   progressActive: 'linear-gradient(90deg, #5A6EAD, #7ABCF0)'
 } as const;

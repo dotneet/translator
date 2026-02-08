@@ -109,6 +109,39 @@
   "options_hint_translation_style_prompt": {
     "message": "Style instructions are applied across all translation features."
   },
+  "options_section_translation_styles": {
+    "message": "Translation Styles"
+  },
+  "options_hint_translation_styles": {
+    "message": "Add and edit styles for input translation. The default style is also used in features without style selection."
+  },
+  "options_label_translation_style_name": {
+    "message": "Style name"
+  },
+  "options_label_default_translation_style": {
+    "message": "Default"
+  },
+  "options_action_add_translation_style": {
+    "message": "Add style"
+  },
+  "options_action_remove_translation_style": {
+    "message": "Remove"
+  },
+  "options_default_translation_style_name": {
+    "message": "New style $1"
+  },
+  "options_error_translation_style_count_min": {
+    "message": "At least one translation style is required."
+  },
+  "options_error_translation_style_count_max": {
+    "message": "You can register up to 20 translation styles."
+  },
+  "options_error_translation_style_name_required": {
+    "message": "Please enter a translation style name."
+  },
+  "options_error_translation_style_name_duplicate": {
+    "message": "Translation style names must be unique."
+  },
   "options_hint_api_key_storage": {
     "message": "API keys are stored in chrome.storage.local. Follow your key management policy in production."
   },
@@ -173,6 +206,10 @@
     "message": "Edit here and run translation anytime."
   },
   "sidepanel_label_source_language": { "message": "Source language" },
+  "sidepanel_label_translation_style": { "message": "Translation style" },
+  "sidepanel_translation_style_aria_label": {
+    "message": "translation style"
+  },
   "sidepanel_input_placeholder": { "message": "Enter text to translate" },
   "sidepanel_action_translate": { "message": "Translate" },
   "sidepanel_action_translating": { "message": "Translating..." },

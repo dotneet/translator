@@ -77,7 +77,12 @@ export async function handleRuntimeRequest(
 
       let result: TranslationResult;
       try {
-        result = await translateAndPersist(text, sourceUrl, sourceLanguage);
+        result = await translateAndPersist(
+          text,
+          sourceUrl,
+          sourceLanguage,
+          request.payload.styleProfileId
+        );
       } finally {
         const currentPending = await getPendingTranslation();
         if (currentPending?.id === pendingTranslation.id) {
