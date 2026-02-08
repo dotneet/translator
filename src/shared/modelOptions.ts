@@ -1,6 +1,11 @@
 import type { TranslateProvider } from './types';
 
-export const OPENAI_MODEL_OPTIONS = ['gpt-5.1', 'gpt-5.2', 'gpt-5-mini', 'gpt-5-nano'] as const;
+export const OPENAI_MODEL_OPTIONS = [
+  'gpt-5.1',
+  'gpt-5.2',
+  'gpt-5-mini',
+  'gpt-5-nano'
+] as const;
 
 export const ANTHROPIC_MODEL_OPTIONS = [
   'claude-opus-4-6',

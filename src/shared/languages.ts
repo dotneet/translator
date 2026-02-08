@@ -214,11 +214,15 @@ export function isLanguageCode(value: unknown): value is LanguageCode {
   return (SUPPORTED_LANGUAGE_CODES as readonly string[]).includes(value);
 }
 
-export function isTargetLanguageCode(value: unknown): value is TargetLanguageCode {
+export function isTargetLanguageCode(
+  value: unknown
+): value is TargetLanguageCode {
   return value === 'auto' || isLanguageCode(value);
 }
 
-export function isSourceLanguageCode(value: unknown): value is SourceLanguageCode {
+export function isSourceLanguageCode(
+  value: unknown
+): value is SourceLanguageCode {
   return value === 'auto' || isLanguageCode(value);
 }
 
@@ -361,16 +365,18 @@ export function detectLikelyLanguageCode(text: string): LanguageCode | null {
       return;
     }
 
-    Object.entries(LATIN_SCRIPT_LANGUAGE_STOPWORDS).forEach(([language, words]) => {
-      if (words.includes(compact)) {
-        scores[language as LanguageCode] += 2;
+    Object.entries(LATIN_SCRIPT_LANGUAGE_STOPWORDS).forEach(
+      ([language, words]) => {
+        if (words.includes(compact)) {
+          scores[language as LanguageCode] += 2;
+        }
       }
-    });
+    );
   });
 
-  const ranked = (
-    Object.entries(scores) as Array<[LanguageCode, number]>
-  ).sort((a, b) => b[1] - a[1]);
+  const ranked = (Object.entries(scores) as Array<[LanguageCode, number]>).sort(
+    (a, b) => b[1] - a[1]
+  );
 
   const [topLanguage, topScore] = ranked[0] ?? [null, 0];
   const secondScore = ranked[1]?.[1] ?? 0;
@@ -432,7 +438,9 @@ export function getBrowserPreferredLanguages(): string[] {
     }
   }
 
-  return Array.from(new Set(values.map((value) => value.trim()).filter(Boolean)));
+  return Array.from(
+    new Set(values.map((value) => value.trim()).filter(Boolean))
+  );
 }
 
 export function resolveTargetLanguageCode(

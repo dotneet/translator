@@ -18,15 +18,20 @@
   --pk-info-bg: #edf7ff;
   --pk-info-border: #beddfa;
   --pk-info-text: #36527f;
-  --pk-body-bg: radial-gradient(
+  --pk-body-bg:
+    radial-gradient(
       circle at 88% -10%,
       rgba(249, 230, 54, 0.22),
       transparent 36%
     ),
-    radial-gradient(circle at 10% 0%, rgba(175, 226, 248, 0.68), transparent 42%),
+    radial-gradient(
+      circle at 10% 0%,
+      rgba(175, 226, 248, 0.68),
+      transparent 42%
+    ),
     linear-gradient(166deg, #edf8ff, #f8fbff 48%, #eff3ff);
   color: var(--pk-text);
-  font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+  font-family: "Noto Sans JP", "Hiragino Sans", sans-serif;
   background: var(--pk-body-bg);
 }
 
@@ -60,7 +65,9 @@ body {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .tab:hover {
@@ -273,12 +280,16 @@ body {
 
 .middle-action-row::before,
 .middle-action-row::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   width: calc(50% - 80px);
   height: 1px;
-  background: linear-gradient(90deg, rgba(143, 169, 222, 0.2), rgba(143, 169, 222, 0.78));
+  background: linear-gradient(
+    90deg,
+    rgba(143, 169, 222, 0.2),
+    rgba(143, 169, 222, 0.78)
+  );
 }
 
 .middle-action-row::before {
@@ -287,7 +298,11 @@ body {
 
 .middle-action-row::after {
   right: 10px;
-  background: linear-gradient(90deg, rgba(143, 169, 222, 0.78), rgba(143, 169, 222, 0.2));
+  background: linear-gradient(
+    90deg,
+    rgba(143, 169, 222, 0.78),
+    rgba(143, 169, 222, 0.2)
+  );
 }
 
 .bridge-translate-button {
@@ -307,7 +322,10 @@ body {
   gap: 6px;
   cursor: pointer;
   box-shadow: 0 8px 18px rgba(63, 86, 149, 0.28);
-  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    filter 120ms ease;
 }
 
 .bridge-translate-button:hover {
@@ -351,7 +369,9 @@ body {
   cursor: pointer;
   padding: 0 12px;
   border: 1px solid transparent;
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .primary-button {

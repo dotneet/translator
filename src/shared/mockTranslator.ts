@@ -1,7 +1,4 @@
-import type {
-  LanguageCode,
-  TranslationResult
-} from './types';
+import type { LanguageCode, TranslationResult } from './types';
 import { detectLikelyLanguageCode } from './languages';
 
 const JAPANESE_CHAR_PATTERN = /[\u3040-\u30ff\u3400-\u9fff]/u;

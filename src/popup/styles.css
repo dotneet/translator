@@ -17,14 +17,19 @@
   --pk-info-bg: #edf7ff;
   --pk-info-border: #beddfa;
   --pk-info-text: #36527f;
-  --pk-body-bg: radial-gradient(
+  --pk-body-bg:
+    radial-gradient(
       circle at 86% -12%,
       rgba(249, 230, 54, 0.28),
       transparent 34%
     ),
-    radial-gradient(circle at 12% 0%, rgba(175, 226, 248, 0.74), transparent 42%),
+    radial-gradient(
+      circle at 12% 0%,
+      rgba(175, 226, 248, 0.74),
+      transparent 42%
+    ),
     linear-gradient(170deg, #eff8ff, #f7fbff 48%, #eef2ff);
-  font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+  font-family: "Noto Sans JP", "Hiragino Sans", sans-serif;
   color: var(--pk-text);
   background: var(--pk-body-bg);
 }
@@ -50,13 +55,17 @@ body {
   overflow: hidden;
   border: 1px solid var(--pk-border);
   border-radius: 14px;
-  background: linear-gradient(142deg, rgba(255, 255, 255, 0.96), rgba(228, 242, 255, 0.9));
+  background: linear-gradient(
+    142deg,
+    rgba(255, 255, 255, 0.96),
+    rgba(228, 242, 255, 0.9)
+  );
   padding: 12px;
   box-shadow: 0 12px 28px rgba(53, 79, 144, 0.22);
 }
 
 .popup-header::after {
-  content: '';
+  content: "";
   position: absolute;
   right: -24px;
   top: -24px;
@@ -123,7 +132,10 @@ body {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    filter 120ms ease;
 }
 
 .primary-button {

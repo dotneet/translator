@@ -171,4 +171,6 @@ export interface PageTranslateCommandMessage {
   };
 }
 
-export type TabCommandMessage = SelectionCommandMessage | PageTranslateCommandMessage;
+export type TabCommandMessage =
+  | SelectionCommandMessage
+  | PageTranslateCommandMessage;
