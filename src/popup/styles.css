@@ -1,0 +1,147 @@
+:root {
+  font-family: "Noto Sans JP", "Hiragino Sans", sans-serif;
+  color: #142641;
+  background: #f4f8ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.popup-root {
+  width: 360px;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.popup-header {
+  border: 1px solid #d2deef;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #ffffff, #eff5ff);
+  padding: 12px;
+}
+
+.popup-header h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.popup-header p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #4d678c;
+}
+
+.popup-section {
+  border: 1px solid #d6e0f0;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 12px;
+}
+
+.popup-textarea {
+  width: 100%;
+  min-height: 88px;
+  border: 1px solid #cad8ed;
+  border-radius: 10px;
+  padding: 8px;
+  resize: vertical;
+  font-size: 13px;
+  line-height: 1.5;
+  font-family: inherit;
+}
+
+.popup-actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.primary-button,
+.ghost-button {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid #c4d4eb;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button {
+  border-color: #15458e;
+  background: #1f5098;
+  color: #ffffff;
+}
+
+.primary-button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.ghost-button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.ghost-button {
+  background: #f9fbff;
+  color: #29517f;
+}
+
+.popup-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #f1c2c2;
+  background: #fff5f5;
+  color: #8e2c2c;
+  font-size: 12px;
+}
+
+.popup-info {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #c5d8f2;
+  background: #f1f7ff;
+  color: #2c4f7c;
+  font-size: 12px;
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.result-header h2 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.empty-text {
+  margin: 8px 0 0;
+  color: #536d90;
+  font-size: 12px;
+}
+
+.result-meta {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: #4d6890;
+}
+
+.result-text {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
