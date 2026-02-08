@@ -1,6 +1,15 @@
 import { detectLanguageCodeFromText } from '../shared/mockTranslator';
+import {
+  detectLikelyLanguageCode,
+  getBrowserPreferredLanguages,
+  normalizeSourceLanguageCode,
+  normalizeTargetLanguageCode,
+  resolveSourceLanguagePreference,
+  resolveTargetLanguageCode
+} from '../shared/languages';
 import { normalizeOpenRouterCustomModels } from '../shared/modelOptions';
 import {
+  DEFAULT_SETTINGS,
   DEFAULT_PAGE_TRANSLATE_SETTINGS,
   DEFAULT_PANEL_TAB,
   addHistory,
@@ -22,6 +31,7 @@ import type {
   AppState,
   CommandMode,
   ExtensionSettings,
+  LanguageCode,
   OpenAIReasoningEffort,
   PageTranslateControlAction,
   PageTranslateSettings,
@@ -31,6 +41,7 @@ import type {
   SelectionCommandMessage,
   TabCommandMessage,
   PendingTranslation,
+  SourceLanguageCode,
   TranslationResult,
   TranslateProvider
 } from '../shared/types';
@@ -152,7 +163,7 @@ async function setupContextMenu(): Promise<void> {
 
   chrome.contextMenus.create({
     id: CONTEXT_MENU_TRANSLATE_SELECTION_ID,
-    title: 'diiplで翻訳する',
+    title: 'Wild Rabbitで翻訳する',
     contexts: ['selection']
   });
 
@@ -285,6 +296,10 @@ async function handleRequest(
       }
 
       const sourceUrl = request.payload.sourceUrl ?? sender.tab?.url;
+      const sourceLanguage = normalizeSourceLanguageCode(
+        request.payload.sourceLanguage,
+        'auto'
+      );
       const pendingTranslation: PendingTranslation = {
         id: crypto.randomUUID(),
         sourceText: text,
@@ -299,7 +314,7 @@ async function handleRequest(
 
       let result: TranslationResult;
       try {
-        result = await translateAndPersist(text, sourceUrl);
+        result = await translateAndPersist(text, sourceUrl, sourceLanguage);
       } finally {
         const currentPending = await getPendingTranslation();
         if (currentPending?.id === pendingTranslation.id) {
@@ -328,10 +343,14 @@ async function handleRequest(
       }
 
       const pageSettings = await getPageTranslateSettings();
+      const resolvedTargetLanguage = resolveTargetLanguageCode(
+        pageSettings.defaultTargetLang,
+        getBrowserPreferredLanguages()
+      );
       const translations = await translateBatchWithProvider({
         texts,
         settings: pageSettings,
-        targetLanguage: pageSettings.defaultTargetLang
+        targetLanguage: resolvedTargetLanguage
       });
 
       return {
@@ -621,23 +640,35 @@ async function getTabById(tabId: number): Promise<chrome.tabs.Tab | undefined> {
 
 async function translateAndPersist(
   sourceText: string,
-  sourceUrl?: string
+  sourceUrl?: string,
+  sourceLanguagePreference: SourceLanguageCode = 'auto'
 ): Promise<TranslationResult> {
   const [settings, pageSettings] = await Promise.all([
     getSettings(),
     getPageTranslateSettings()
   ]);
 
+  const resolvedTargetLanguage = resolveTargetLanguageCode(
+    settings.targetLanguage,
+    getBrowserPreferredLanguages()
+  );
+  const resolvedSourceLanguage = resolveSourceLanguagePreference(
+    sourceLanguagePreference,
+    sourceText
+  ).language;
+
   const [translatedText] = await translateBatchWithProvider({
     texts: [sourceText],
     settings: pageSettings,
-    targetLanguage: settings.targetLanguage
+    targetLanguage: resolvedTargetLanguage,
+    sourceLanguage: resolvedSourceLanguage ?? undefined
   });
 
   const translation = createTranslationResult({
     sourceText,
     translatedText: translatedText ?? sourceText,
-    targetLanguage: settings.targetLanguage,
+    sourceLanguage: resolvedSourceLanguage ?? undefined,
+    targetLanguage: resolvedTargetLanguage,
     sourceUrl
   });
 
@@ -669,7 +700,10 @@ async function getAppState(): Promise<AppState> {
 }
 
 function sanitizeSettings(settings: ExtensionSettings): ExtensionSettings {
-  const targetLanguage = settings.targetLanguage === 'en' ? 'en' : 'ja';
+  const targetLanguage = normalizeTargetLanguageCode(
+    settings.targetLanguage,
+    DEFAULT_SETTINGS.targetLanguage
+  );
   const saveHistory = Boolean(settings.saveHistory);
   const excludedDomains = Array.from(
     new Set(
@@ -737,7 +771,10 @@ function sanitizePageTranslateSettings(
     enabled: Boolean(settings.enabled),
     autoTranslateLanguages,
     excludedHosts,
-    defaultTargetLang: settings.defaultTargetLang === 'en' ? 'en' : 'ja',
+    defaultTargetLang: normalizeTargetLanguageCode(
+      settings.defaultTargetLang,
+      DEFAULT_PAGE_TRANSLATE_SETTINGS.defaultTargetLang
+    ),
     provider,
     modelByProvider,
     openRouterCustomModels,
@@ -750,12 +787,16 @@ function sanitizePageTranslateSettings(
 function createTranslationResult(input: {
   sourceText: string;
   translatedText: string;
-  targetLanguage: 'ja' | 'en';
+  sourceLanguage?: LanguageCode;
+  targetLanguage: LanguageCode;
   sourceUrl?: string;
 }): TranslationResult {
   const sourceText = normalizeText(input.sourceText, 800);
   const translatedText = normalizeText(input.translatedText, 800) || sourceText;
-  const sourceLanguage = detectLanguageCodeFromText(sourceText);
+  const sourceLanguage =
+    input.sourceLanguage ??
+    detectLikelyLanguageCode(sourceText) ??
+    detectLanguageCodeFromText(sourceText);
 
   return {
     id: crypto.randomUUID(),

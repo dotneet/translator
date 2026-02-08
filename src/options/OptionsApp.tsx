@@ -8,11 +8,13 @@ import {
   normalizeOpenRouterCustomModels,
   OPENROUTER_FIXED_MODEL_OPTIONS
 } from '../shared/modelOptions';
+import { TARGET_LANGUAGE_OPTIONS } from '../shared/languages';
 import { sendRuntimeMessage } from '../shared/runtime';
 import type {
   ExtensionSettings,
   OpenAIReasoningEffort,
   PageTranslateSettings,
+  TargetLanguageCode,
   TranslateProvider
 } from '../shared/types';
 
@@ -177,7 +179,7 @@ export const OptionsApp = () => {
   return (
     <main className="options-root">
       <header className="options-header">
-        <h1>diipl 設定</h1>
+        <h1>Wild Rabbit 設定</h1>
         <p>
           まず「翻訳エンジン（共通）」を決めると、選択翻訳・入力翻訳・ページ翻訳のすべてに同じ設定が適用されます。
         </p>
@@ -440,14 +442,18 @@ export const OptionsApp = () => {
                   className="setting-select"
                   value={pageSettings.defaultTargetLang}
                   onChange={(event) => {
+                    const nextTargetLanguage = event.target.value as TargetLanguageCode;
                     setPageSettings((prev) => ({
                       ...prev,
-                      defaultTargetLang: event.target.value === 'en' ? 'en' : 'ja'
+                      defaultTargetLang: nextTargetLanguage
                     }));
                   }}
                 >
-                  <option value="ja">日本語</option>
-                  <option value="en">英語</option>
+                  {TARGET_LANGUAGE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -460,14 +466,18 @@ export const OptionsApp = () => {
                   className="setting-select"
                   value={settings.targetLanguage}
                   onChange={(event) => {
+                    const nextTargetLanguage = event.target.value as TargetLanguageCode;
                     setSettings((prev) => ({
                       ...prev,
-                      targetLanguage: event.target.value === 'en' ? 'en' : 'ja'
+                      targetLanguage: nextTargetLanguage
                     }));
                   }}
                 >
-                  <option value="ja">日本語</option>
-                  <option value="en">英語</option>
+                  {TARGET_LANGUAGE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>

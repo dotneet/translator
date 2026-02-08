@@ -3,21 +3,18 @@ import { createOpenAI } from '@ai-sdk/openai';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { generateObject } from 'ai';
 import { z } from 'zod';
+import { LANGUAGE_LABELS_EN } from '../shared/languages';
 import type {
   LanguageCode,
   PageTranslateSettings,
   TranslateProvider
 } from '../shared/types';
 
-const TARGET_LANGUAGE_LABEL: Record<LanguageCode, string> = {
-  ja: 'Japanese',
-  en: 'English'
-};
-
 interface TranslateBatchInput {
   texts: string[];
   settings: PageTranslateSettings;
   targetLanguage: LanguageCode;
+  sourceLanguage?: LanguageCode;
 }
 
 export async function translateBatchWithProvider(
@@ -44,7 +41,10 @@ export async function translateBatchWithProvider(
         'Do not add explanations, comments, or numbering.'
       ].join('\n'),
       prompt: [
-        `Target language: ${TARGET_LANGUAGE_LABEL[input.targetLanguage]} (${input.targetLanguage})`,
+        input.sourceLanguage
+          ? `Source language: ${LANGUAGE_LABELS_EN[input.sourceLanguage]} (${input.sourceLanguage})`
+          : 'Source language: Auto-detect from each input segment',
+        `Target language: ${LANGUAGE_LABELS_EN[input.targetLanguage]} (${input.targetLanguage})`,
         stylePrompt
           ? `Translation style instruction: ${stylePrompt}`
           : 'Translation style instruction: Keep the output clear and natural for native readers.',

@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  getLanguageDisplayLabel,
+  resolveSourceLanguagePreference,
+  SOURCE_LANGUAGE_OPTIONS
+} from '../shared/languages';
 import { getModelOptionsByProvider } from '../shared/modelOptions';
 import { sendRuntimeMessage } from '../shared/runtime';
 import type {
   AppState,
+  LanguageCode,
   PageTranslateSettings,
   PageTranslateControlAction,
   PanelTab,
+  SourceLanguageCode,
   TranslateProvider,
   TranslationResult
 } from '../shared/types';
@@ -28,6 +35,10 @@ export const SidePanelApp = () => {
   const [state, setState] = useState<AppState | null>(null);
   const [activeTab, setActiveTab] = useState<PanelTab>('translate');
   const [translateInputText, setTranslateInputText] = useState('');
+  const [inputSourceLanguage, setInputSourceLanguage] =
+    useState<SourceLanguageCode>('auto');
+  const [lastAutoSourceLanguage, setLastAutoSourceLanguage] =
+    useState<LanguageCode | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isTranslatingInput, setIsTranslatingInput] = useState(false);
@@ -59,6 +70,33 @@ export const SidePanelApp = () => {
       : [selectedPageModel, ...currentModelDefaults];
   }, [currentModelDefaults, selectedPageModel]);
   const showResultTranslating = Boolean(pendingTranslation) || isTranslatingInput;
+  const sourceLanguageResolution = useMemo(
+    () =>
+      resolveSourceLanguagePreference(
+        inputSourceLanguage,
+        translateInputText,
+        lastAutoSourceLanguage
+      ),
+    [inputSourceLanguage, translateInputText, lastAutoSourceLanguage]
+  );
+  const sourceLanguageHint = useMemo(() => {
+    if (inputSourceLanguage !== 'auto') {
+      return `入力言語を ${getLanguageDisplayLabel(inputSourceLanguage)} に固定します。`;
+    }
+
+    if (sourceLanguageResolution.reason === 'detected' && sourceLanguageResolution.language) {
+      return `自動判定: ${getLanguageDisplayLabel(sourceLanguageResolution.language)} として翻訳します。`;
+    }
+
+    if (
+      sourceLanguageResolution.reason === 'fallback-previous' &&
+      sourceLanguageResolution.language
+    ) {
+      return `自動判定が不確実なため、前回の ${getLanguageDisplayLabel(sourceLanguageResolution.language)} を優先します。`;
+    }
+
+    return '短文などで判定が難しい場合は、翻訳モデルに言語判定を委譲します。';
+  }, [inputSourceLanguage, sourceLanguageResolution]);
 
   const loadState = useCallback(async (showLoading = false) => {
     if (showLoading) {
@@ -278,7 +316,8 @@ export const SidePanelApp = () => {
     const response = await sendRuntimeMessage<TranslationResult>({
       type: 'TRANSLATE_TEXT',
       payload: {
-        text
+        text,
+        sourceLanguage: sourceLanguageResolution.language ?? 'auto'
       }
     });
 
@@ -290,6 +329,7 @@ export const SidePanelApp = () => {
     }
 
     setError(null);
+    setLastAutoSourceLanguage(response.data.sourceLanguage);
     setState((prev) =>
       prev
         ? {
@@ -473,6 +513,26 @@ export const SidePanelApp = () => {
             <p className="hint-text">
               ここを編集して、いつでも翻訳を実行できます。
             </p>
+            <div className="input-source-row">
+              <label className="input-source-label" htmlFor="input-source-language">
+                翻訳元言語
+              </label>
+              <select
+                id="input-source-language"
+                className="input-source-select"
+                value={inputSourceLanguage}
+                onChange={(event) => {
+                  setInputSourceLanguage(event.target.value as SourceLanguageCode);
+                }}
+              >
+                {SOURCE_LANGUAGE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="input-source-hint">{sourceLanguageHint}</p>
             <textarea
               className="translate-input"
               value={translateInputText}

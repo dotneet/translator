@@ -180,7 +180,7 @@ export const PopupApp = () => {
   return (
     <main className="popup-root">
       <header className="popup-header">
-        <h1>diipl</h1>
+        <h1>Wild Rabbit</h1>
         <p>手入力翻訳とページ全体翻訳をここから開始できます。</p>
       </header>
 
@@ -252,11 +252,11 @@ export const PopupApp = () => {
             type="button"
             className="ghost-button"
             disabled={activeTabId === null}
-              onClick={() => {
-                void openPanel();
-              }}
-            >
-              パネルを開く
+            onClick={() => {
+              void openPanel();
+            }}
+          >
+            パネルを開く
           </button>
         </div>
       </section>

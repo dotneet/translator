@@ -3,7 +3,12 @@ import {
   getPageTranslateSettings,
   savePageTranslateSettings
 } from '../shared/storage';
+import {
+  getBrowserPreferredLanguages,
+  resolveTargetLanguageCode
+} from '../shared/languages';
 import { detectLanguageCodeFromText } from '../shared/mockTranslator';
+import { APP_GRADIENTS, APP_THEME } from '../shared/appTheme';
 import { sendRuntimeMessage } from '../shared/runtime';
 import type {
   PageTranslateControlAction,
@@ -351,7 +356,13 @@ export class PageTranslateController {
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      console.warn('[diipl] failed to initialize mutation observer:', message);
+      const targetLabel =
+        observeTarget instanceof Element
+          ? `<${observeTarget.tagName.toLowerCase()}>`
+          : '#document';
+      console.warn(
+        `[diipl] failed to initialize mutation observer: ${message} (target: ${targetLabel})`
+      );
       this.observer = null;
     }
   }
@@ -362,7 +373,7 @@ export class PageTranslateController {
   }
 
   private collectTextNodes(root: Node, defaultPriority: QueuePriority): number {
-    if (!this.isNodeLike(root)) {
+    if (!this.isObservableNode(root)) {
       return 0;
     }
 
@@ -417,20 +428,35 @@ export class PageTranslateController {
   }
 
   private resolveObserveTarget(): Node | null {
-    const target = document.body ?? document.documentElement ?? null;
-    if (!target) {
-      return null;
+    const candidates: unknown[] = [document.body, document.documentElement, document];
+
+    for (const candidate of candidates) {
+      if (!this.isObservableNode(candidate)) {
+        continue;
+      }
+
+      if ('isConnected' in candidate && candidate.isConnected === false) {
+        continue;
+      }
+
+      return candidate;
     }
 
-    return this.isNodeLike(target) ? target : null;
+    return null;
   }
 
-  private isNodeLike(value: unknown): value is Node {
-    return (
-      typeof value === 'object' &&
-      value !== null &&
-      typeof (value as Node).nodeType === 'number'
-    );
+  private isObservableNode(value: unknown): value is Node {
+    if (!(value instanceof Node)) {
+      return false;
+    }
+
+    const ownerDocument =
+      value.nodeType === Node.DOCUMENT_NODE ? (value as Document) : value.ownerDocument;
+    if (!ownerDocument) {
+      return false;
+    }
+
+    return ownerDocument === document && ownerDocument.defaultView === window;
   }
 
   private shouldTranslateNode(node: Text): boolean {
@@ -716,7 +742,10 @@ export class PageTranslateController {
   private async translateBatch(texts: string[]): Promise<string[]> {
     const provider = this.settings.provider;
     const model = this.settings.modelByProvider[provider] ?? 'unknown-model';
-    const targetLanguage = this.settings.defaultTargetLang;
+    const targetLanguage = resolveTargetLanguageCode(
+      this.settings.defaultTargetLang,
+      getBrowserPreferredLanguages()
+    );
 
     const translatedTexts = Array<string>(texts.length);
     const uncachedTexts: string[] = [];
@@ -834,13 +863,13 @@ export class PageTranslateController {
     container.style.zIndex = '2147483647';
     container.style.padding = '10px 12px';
     container.style.borderRadius = '14px';
-    container.style.border = '1px solid #c8d8f0';
-    container.style.background = 'linear-gradient(145deg, #ffffff, #eff5ff)';
-    container.style.boxShadow = '0 12px 28px rgba(5, 22, 45, 0.24)';
+    container.style.border = `1px solid ${APP_THEME.border}`;
+    container.style.background = APP_GRADIENTS.barBackground;
+    container.style.boxShadow = '0 12px 30px rgba(47, 61, 115, 0.25)';
     container.style.display = 'grid';
     container.style.gap = '8px';
     container.style.fontFamily = 'Noto Sans JP, Hiragino Sans, sans-serif';
-    container.style.color = '#17345c';
+    container.style.color = APP_THEME.text;
 
     const status = document.createElement('div');
     status.style.fontSize = '13px';
@@ -848,27 +877,27 @@ export class PageTranslateController {
 
     const progress = document.createElement('div');
     progress.style.fontSize = '12px';
-    progress.style.color = '#3f5f8c';
+    progress.style.color = APP_THEME.textMuted;
 
     const progressTrack = document.createElement('div');
     progressTrack.style.width = '100%';
     progressTrack.style.height = '8px';
     progressTrack.style.borderRadius = '999px';
-    progressTrack.style.background = '#d9e5f8';
+    progressTrack.style.background = '#d9ebf9';
     progressTrack.style.overflow = 'hidden';
 
     const progressFill = document.createElement('div');
     progressFill.style.width = '0%';
     progressFill.style.height = '100%';
     progressFill.style.borderRadius = '999px';
-    progressFill.style.background = 'linear-gradient(90deg, #3a74c7, #44a0ff)';
+    progressFill.style.background = APP_GRADIENTS.progressActive;
     progressFill.style.transition = 'width 180ms ease';
 
     progressTrack.appendChild(progressFill);
 
     const config = document.createElement('div');
     config.style.fontSize = '11px';
-    config.style.color = '#4b6c94';
+    config.style.color = APP_THEME.textMuted;
 
     const actions = document.createElement('div');
     actions.style.display = 'flex';
@@ -928,9 +957,9 @@ export class PageTranslateController {
     button.style.minHeight = '44px';
     button.style.padding = '0 12px';
     button.style.borderRadius = '10px';
-    button.style.border = '1px solid #bcd0ec';
-    button.style.background = '#ffffff';
-    button.style.color = '#204977';
+    button.style.border = `1px solid ${APP_THEME.border}`;
+    button.style.background = APP_THEME.skySoft;
+    button.style.color = APP_THEME.text;
     button.style.fontSize = '12px';
     button.style.fontWeight = '700';
     button.style.cursor = 'pointer';
@@ -983,16 +1012,22 @@ export class PageTranslateController {
     }
 
     if (this.isPaused) {
-      this.barElements.progressFill.style.background = '#8ca2bd';
+      this.barElements.progressFill.style.background = APP_THEME.paused;
     } else if (hasActiveWork) {
-      this.barElements.progressFill.style.background =
-        'linear-gradient(90deg, #2e6fcb, #3e9aff)';
+      this.barElements.progressFill.style.background = APP_GRADIENTS.progressActive;
     } else {
-      this.barElements.progressFill.style.background = '#3caa65';
+      this.barElements.progressFill.style.background = APP_THEME.success;
     }
 
     const sourceLabel = this.detectPageLanguage()?.toUpperCase() ?? 'AUTO';
-    const targetLabel = this.settings.defaultTargetLang.toUpperCase();
+    const resolvedTargetLanguage = resolveTargetLanguageCode(
+      this.settings.defaultTargetLang,
+      getBrowserPreferredLanguages()
+    );
+    const targetLabel =
+      this.settings.defaultTargetLang === 'auto'
+        ? `AUTO(${resolvedTargetLanguage.toUpperCase()})`
+        : resolvedTargetLanguage.toUpperCase();
     const model = this.settings.modelByProvider[this.settings.provider] ?? 'unknown-model';
 
     this.barElements.config.textContent = `言語: ${sourceLabel} -> ${targetLabel} | Provider: ${this.settings.provider} | Model: ${model}`;

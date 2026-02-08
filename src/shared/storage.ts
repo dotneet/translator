@@ -11,6 +11,10 @@ import {
   DEFAULT_MODEL_BY_PROVIDER,
   normalizeOpenRouterCustomModels
 } from './modelOptions';
+import {
+  normalizeLanguageCode,
+  normalizeTargetLanguageCode
+} from './languages';
 
 const STORAGE_KEYS = {
   settings: 'diipl.settings',
@@ -75,7 +79,10 @@ export async function getSettings(): Promise<ExtensionSettings> {
   }
 
   return {
-    targetLanguage: settings.targetLanguage ?? DEFAULT_SETTINGS.targetLanguage,
+    targetLanguage: normalizeTargetLanguageCode(
+      settings.targetLanguage,
+      DEFAULT_SETTINGS.targetLanguage
+    ),
     saveHistory: settings.saveHistory ?? DEFAULT_SETTINGS.saveHistory,
     excludedDomains: settings.excludedDomains ?? DEFAULT_SETTINGS.excludedDomains
   };
@@ -114,10 +121,10 @@ export async function getPageTranslateSettings(): Promise<PageTranslateSettings>
     excludedHosts: hasExcludedHosts
       ? Array.from(new Set(normalizedHosts))
       : DEFAULT_PAGE_TRANSLATE_SETTINGS.excludedHosts,
-    defaultTargetLang:
-      settings.defaultTargetLang === 'en'
-        ? 'en'
-        : DEFAULT_PAGE_TRANSLATE_SETTINGS.defaultTargetLang,
+    defaultTargetLang: normalizeTargetLanguageCode(
+      settings.defaultTargetLang,
+      DEFAULT_PAGE_TRANSLATE_SETTINGS.defaultTargetLang
+    ),
     provider,
     modelByProvider: {
       openai:
@@ -280,8 +287,8 @@ function sanitizeTranslationResult(value: unknown): TranslationResult | null {
   return {
     id: sanitizeString(raw.id) || crypto.randomUUID(),
     sourceText,
-    sourceLanguage: raw.sourceLanguage === 'en' ? 'en' : 'ja',
-    targetLanguage: raw.targetLanguage === 'en' ? 'en' : 'ja',
+    sourceLanguage: normalizeLanguageCode(raw.sourceLanguage) ?? 'ja',
+    targetLanguage: normalizeLanguageCode(raw.targetLanguage) ?? 'ja',
     translatedText,
     createdAt:
       typeof raw.createdAt === 'number' && Number.isFinite(raw.createdAt)

@@ -1,4 +1,19 @@
-export type LanguageCode = 'ja' | 'en';
+export type LanguageCode =
+  | 'ja'
+  | 'en'
+  | 'zh'
+  | 'ko'
+  | 'es'
+  | 'fr'
+  | 'de'
+  | 'it'
+  | 'pt'
+  | 'ru'
+  | 'ar'
+  | 'hi';
+
+export type TargetLanguageCode = LanguageCode | 'auto';
+export type SourceLanguageCode = LanguageCode | 'auto';
 
 export type PanelTab = 'translate' | 'history';
 
@@ -32,7 +47,7 @@ export interface PendingTranslation {
 }
 
 export interface ExtensionSettings {
-  targetLanguage: LanguageCode;
+  targetLanguage: TargetLanguageCode;
   saveHistory: boolean;
   excludedDomains: string[];
 }
@@ -41,7 +56,7 @@ export interface PageTranslateSettings {
   enabled: boolean;
   autoTranslateLanguages: string[];
   excludedHosts: string[];
-  defaultTargetLang: LanguageCode;
+  defaultTargetLang: TargetLanguageCode;
   provider: TranslateProvider;
   modelByProvider: Record<TranslateProvider, string>;
   openRouterCustomModels: string[];
@@ -78,6 +93,7 @@ export type RuntimeRequest =
       payload: {
         text: string;
         sourceUrl?: string;
+        sourceLanguage?: SourceLanguageCode;
       };
     }
   | {

@@ -2,6 +2,7 @@ import type {
   LanguageCode,
   TranslationResult
 } from './types';
+import { detectLikelyLanguageCode } from './languages';
 
 const JAPANESE_CHAR_PATTERN = /[\u3040-\u30ff\u3400-\u9fff]/u;
 
@@ -56,7 +57,11 @@ function truncateText(text: string, maxLength = 220): string {
 }
 
 function detectLanguage(text: string): LanguageCode {
-  return JAPANESE_CHAR_PATTERN.test(text) ? 'ja' : 'en';
+  if (JAPANESE_CHAR_PATTERN.test(text)) {
+    return 'ja';
+  }
+
+  return detectLikelyLanguageCode(text) ?? 'en';
 }
 
 function tokenizeEnglish(text: string): string[] {
@@ -101,7 +106,11 @@ function pseudoTranslate(
     return pseudoTranslateEnToJa(sourceText);
   }
 
-  return pseudoTranslateJaToEn(sourceText);
+  if (sourceLanguage === 'ja' && targetLanguage === 'en') {
+    return pseudoTranslateJaToEn(sourceText);
+  }
+
+  return `[${targetLanguage}] ${sourceText}`;
 }
 
 export function createMockTranslation(

@@ -1,4 +1,5 @@
 import { sendRuntimeMessage } from '../shared/runtime';
+import { APP_GRADIENTS, APP_THEME } from '../shared/appTheme';
 import { PageTranslateController } from './pageTranslate';
 import type {
   CommandMode,
@@ -166,10 +167,11 @@ function createQuickbar(): {
   container.style.zIndex = '2147483647';
   container.style.display = 'flex';
   container.style.gap = '6px';
-  container.style.padding = '8px';
-  container.style.background = 'linear-gradient(145deg, #10243f, #1c3255)';
+  container.style.padding = '7px';
+  container.style.background = APP_GRADIENTS.quickbarBackground;
+  container.style.border = '1px solid rgba(255, 255, 255, 0.34)';
   container.style.borderRadius = '999px';
-  container.style.boxShadow = '0 10px 24px rgba(2, 12, 26, 0.35)';
+  container.style.boxShadow = '0 14px 30px rgba(47, 61, 115, 0.34)';
   container.style.opacity = '0';
   container.style.pointerEvents = 'none';
   container.style.transition = 'opacity 120ms ease';
@@ -220,13 +222,14 @@ function createQuickbarButton(label: string): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = label;
-  button.style.border = 'none';
+  button.style.border = '1px solid rgba(255, 255, 255, 0.24)';
   button.style.borderRadius = '999px';
   button.style.padding = '8px 12px';
-  button.style.background = 'rgba(255, 255, 255, 0.14)';
-  button.style.color = '#ffffff';
+  button.style.background = APP_GRADIENTS.quickbarButton;
+  button.style.color = APP_THEME.cloud;
   button.style.fontSize = '12px';
   button.style.fontWeight = '700';
+  button.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.24)';
   button.style.cursor = 'pointer';
   button.style.minHeight = '44px';
   button.style.whiteSpace = 'nowrap';
@@ -409,13 +412,14 @@ function showToast(message: string): void {
     toast.style.bottom = '16px';
     toast.style.right = '16px';
     toast.style.zIndex = '2147483647';
-    toast.style.background = 'rgba(16, 36, 63, 0.92)';
-    toast.style.color = '#ffffff';
+    toast.style.background = 'rgba(47, 61, 115, 0.95)';
+    toast.style.color = APP_THEME.cloud;
+    toast.style.border = '1px solid rgba(249, 230, 54, 0.38)';
     toast.style.padding = '10px 14px';
     toast.style.borderRadius = '12px';
     toast.style.fontSize = '12px';
     toast.style.fontWeight = '600';
-    toast.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.25)';
+    toast.style.boxShadow = '0 10px 26px rgba(47, 61, 115, 0.35)';
     toast.style.opacity = '0';
     toast.style.pointerEvents = 'none';
     toast.style.transition = 'opacity 140ms ease';
